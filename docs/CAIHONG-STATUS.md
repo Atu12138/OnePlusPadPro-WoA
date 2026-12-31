@@ -13,7 +13,7 @@
 - **单槽位零 GPT 三合一引导（`boot_a`）**：
   - `Sharky Boot Menu` 单槽位三合一镜像（Windows 11 ARM64 + 原生 16 KiB macOS 27 + ColorOS 16 + Fastboot），`AVB0` 重定位至 `0xBFFF000` 并携带完整 `AVBf` Footer，**全程不修改 `sde` GPT 分区表**。
   - **双向零 GPT 一键直切**：全链路采用 **PMK8550 SDAM2（PPID `0x085`, `0x70..0x73`）** 硬件邮箱：
-    - Windows 端：`QcomPower v2.6.5.0`（白名单 IOCTL `0x0029A408`）+ `CaihongBootSwitch v2.1.0` + 奥创中心直切按钮；
+    - Windows 端：`QcomPower v2.6.5.0`（白名单 IOCTL `0x0029A408`）+ `CaihongBootSwitch v2.1.0` + 平板控制面板直切按钮；
     - ColorOS 端：`/data/adb/caihong-dualboot/boot-{win11,macos}.sh`（`spmi_sdam7` offset 112）；
     - macOS 端：原生关机/重启直回 ColorOS 或 Sharky Boot Menu。
 - **统一 CIE 1931 `L*` 感知线性背光**：`Adreno750 v1.3.5.0`、`QcomPower v2.6.5.0` 共用 [CaihongBacklightCurve.h](../drivers/QcomPower/src/CaihongBacklightCurve.h)（2.33 nits @ 0% → 600.22 nits @ 100%，每 1% 约 `+0.965 L*`）；`CaihongPogo v1.2.6.0`（HID Consumer `0x006F`/`0x0070` 原生 OSD）与 `CaihongControlCenter v3.7.6.0 SE`（WMI 优先读写）实现三端亮度完全同步。
@@ -54,7 +54,7 @@
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\install_all.ps1                 # 安全全量更新（Adreno750 仅预装防黑屏 + 刷盘）
 powershell -ExecutionPolicy Bypass -File .\install_all.ps1 -WithDailyUx    # 附带应用日常优化（Edge 4K60、音频方向、自适应亮度、Modern Standby 等）
-powershell -ExecutionPolicy Bypass -File .\install_all.ps1 -InstallControlCenter  # 编译安装奥创中心 v3.7.6.0 SE
+powershell -ExecutionPolicy Bypass -File .\install_all.ps1 -InstallControlCenter  # 编译安装平板控制面板 v3.7.6.0 SE
 ```
 
 ### 3.2 Mac / Linux 开发机命令
