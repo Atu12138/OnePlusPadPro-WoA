@@ -1,8 +1,11 @@
-# SharkyWoA-caihong — 一加平板 Pro (OPD2404 / SM8650) Windows 11 ARM64 适配项目
+# OnePlusPadPro-WoA — 一加平板 Pro (OPD2404 / SM8650) Windows 11 ARM64 社区移植项目
+
+> [!IMPORTANT]
+> **非官方社区移植声明**：本项目（`OnePlusPadPro-WoA`）为面向一加平板 Pro（`OPD2404` / `caihong` / `SM8650`）的独立社区移植衍生项目，**并非 SharkyWoA 官方仓库**，与上游作者无官方隶属关系。本项目核心 Windows 驱动栈、UEFI 引导架构与 OPD2404 硬件 bring-up 移植/受益自 **[SharkyWoA-sheng](https://github.com/SharkyWoA/SharkyWoA-sheng)**、**[UniXNU-caihong](https://github.com/breezeczz/UniXNU-caihong)** 与 **[Project-Silicium/Mu-Silicium](https://github.com/Project-Silicium/Mu-Silicium)**，严格遵循上游 **`AGPL-3.0-or-later`** 开源协议并向所有上游贡献者致谢。
 
 > **设备**：一加平板 Pro（国行 `OPD2404` / `OP5D77L1` / `caihong`，高通骁龙 8 Gen 3 `SM8650` + Adreno 750）  
 > **实机状态**：整体完成度约 **95%（主力日常可用）** · 设备管理器 **262 / 262 全绿（0 报错）**  
-> **上游基础**：本项目基于 **[SharkyWoA-sheng](https://github.com/SharkyWoA/SharkyWoA-sheng)**、**[UniXNU-caihong](https://github.com/breezeczz/UniXNU-caihong)** 与 **[Project-Silicium/Mu-Silicium](https://github.com/Project-Silicium/Mu-Silicium)** 移植适配至一加平板 Pro（SM8650），并在此基础上新增奥创控制中心 SE、**全栈「一键网银模式」**、CIE 1931 `L*` 光学标定背光、官方键盘脱机蓝牙触控板桥接及**单槽位零 GPT 三系统直切**。
+> **移植与新增亮点**：13 个适配 SM8650 的签名驱动 + 奥创控制中心 SE + **全栈「一键网银模式」** + CIE 1931 `L*` 光学标定背光 + 官方键盘脱机蓝牙触控板桥接 + **单槽位零 GPT 三系统直切（Win11 / 原生 macOS 27 / ColorOS 16）**
 
 ---
 

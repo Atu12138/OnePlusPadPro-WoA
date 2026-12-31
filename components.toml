@@ -1,4 +1,4 @@
-# SharkyWoA-caihong - Modular Component Manifest for OnePlus Pad Pro (caihong / OPD2404, SM8650)
+# OnePlusPadPro-WoA - Modular Component Manifest for OnePlus Pad Pro (caihong / OPD2404, SM8650)
 [board]
 name = "caihong"
 model = "OnePlus Pad Pro (OPD2404 / OP5D77L1)"

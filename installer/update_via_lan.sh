@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# SharkyWoA-caihong LAN One-Click Updater (macOS / Linux)
+# OnePlusPadPro-WoA LAN One-Click Updater (macOS / Linux)
 # Verifies local signed drivers and pushes updates to OnePlus Pad Pro (OPD2404)
 # running Windows 11 ARM64 over the local Wi-Fi debug service (port 8765).
 set -euo pipefail
@@ -10,7 +10,7 @@ export PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"
 TABLET_IP="${1:-192.168.31.8}"
 MODE="${2:-safe-all}"
 
-echo "=== SharkyWoA-caihong LAN Updater ==="
+echo "=== OnePlusPadPro-WoA LAN Updater ==="
 echo "Repo      : $REPO_ROOT"
 echo "Tablet IP : $TABLET_IP"
 echo "Mode      : $MODE (usage: $0 [IP] [safe-all|status|verify|DriverName,...])"
