@@ -1,0 +1,43 @@
+[Version]
+Signature   = "$WINDOWS NT$"
+Class       = HIDClass
+ClassGuid   = {745a17a0-74d3-11d0-b6fe-00a0c90f57da}
+Provider    = %ManufacturerName%
+DriverVer = 12/31/2026,2.8.6.0
+CatalogFile = NovatekTouch.cat
+PnpLockdown = 1
+
+[SourceDisksNames]
+1 = %ManufacturerName%
+
+[SourceDisksFiles]
+NovatekTouch.sys = 1
+
+[DestinationDirs]
+DefaultDestDir = 13
+
+[Manufacturer]
+%ManufacturerName% = Standard,NTARM64
+
+[Standard.NTARM64]
+%DeviceDesc% = NovatekTouch_Inst, ACPI\NVTK3653
+
+[NovatekTouch_Inst.NT]
+CopyFiles = NovatekTouch_Copy
+
+[NovatekTouch_Copy]
+NovatekTouch.sys
+
+[NovatekTouch_Inst.NT.Services]
+AddService = NovatekTouch, 0x00000002, NovatekTouch_Service
+
+[NovatekTouch_Service]
+DisplayName    = %DeviceDesc%
+ServiceType    = 1
+StartType      = 3
+ErrorControl   = 1
+ServiceBinary  = %13%\NovatekTouch.sys
+
+[Strings]
+ManufacturerName = "SharkyWoA (caihong / OPD2404)"
+DeviceDesc       = "Novatek NT36532 Touchscreen & Stylus Driver (OnePlus Pad Pro)"

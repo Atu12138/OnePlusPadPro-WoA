@@ -1,0 +1,5 @@
+[Defines]
+  DEC_SPECIFICATION              = 0x00010005
+  PACKAGE_NAME                   = caihongPkg
+  PACKAGE_GUID                   = 3E5A7C91-8B2D-4F46-9A15-C7D0E62F4B84
+  PACKAGE_VERSION                = 0.1

@@ -1,0 +1,43 @@
+[Version]
+Signature   = "$WINDOWS NT$"
+Class       = HIDClass
+ClassGuid   = {745a17a0-74d3-11d0-b6fe-00a0c90f57da}
+Provider    = %ManufacturerName%
+DriverVer   = 12/30/2026,3.0.10.0
+CatalogFile = QcomSensors.cat
+PnpLockdown = 1
+
+[SourceDisksNames]
+1 = %ManufacturerName%
+
+[SourceDisksFiles]
+QcomSensors.sys = 1
+
+[DestinationDirs]
+DefaultDestDir = 13
+
+[Manufacturer]
+%ManufacturerName% = Standard,NTARM64
+
+[Standard.NTARM64]
+%DeviceDesc% = QcomSensors_Inst, ACPI\CAIH0008, ROOT\QcomSensors, ROOT\QcomSensorsHot
+
+[QcomSensors_Inst.NT]
+CopyFiles = QcomSensors_Copy
+
+[QcomSensors_Copy]
+QcomSensors.sys
+
+[QcomSensors_Inst.NT.Services]
+AddService = QcomSensors, 0x00000002, QcomSensors_Service
+
+[QcomSensors_Service]
+DisplayName    = %DeviceDesc%
+ServiceType    = 1
+StartType      = 3
+ErrorControl   = 1
+ServiceBinary  = %13%\QcomSensors.sys
+
+[Strings]
+ManufacturerName = "SharkyWoA (caihong / OPD2404)"
+DeviceDesc       = "OnePlus Pad Pro Sensor Hub (OPD2404 ADSP ALS + Accel + Gyro HID)"

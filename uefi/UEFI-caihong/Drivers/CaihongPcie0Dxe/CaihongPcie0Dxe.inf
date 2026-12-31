@@ -1,0 +1,24 @@
+[Defines]
+  INF_VERSION                    = 0x0001001A
+  BASE_NAME                      = CaihongPcie0Dxe
+  FILE_GUID                      = 4C8D9A21-8650-4E3B-9F14-434149485030
+  MODULE_TYPE                    = DXE_DRIVER
+  VERSION_STRING                 = 1.0
+  ENTRY_POINT                    = CaihongPcie0DxeEntry
+
+[Sources]
+  CaihongPcie0Dxe.c
+
+[Packages]
+  MdePkg/MdePkg.dec
+
+[LibraryClasses]
+  BaseLib
+  BaseMemoryLib
+  DebugLib
+  IoLib
+  UefiBootServicesTableLib
+  UefiDriverEntryPoint
+
+[Depex]
+  TRUE

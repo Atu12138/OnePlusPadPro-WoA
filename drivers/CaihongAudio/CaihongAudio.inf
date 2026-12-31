@@ -1,0 +1,133 @@
+[Version]
+Signature   = "$Windows NT$"
+Class       = MEDIA
+ClassGUID   = {4d36e96c-e325-11ce-bfc1-08002be10318}
+Provider    = %MfgName%
+DriverVer   = 12/31/2026,1.2.9.0
+CatalogFile = CaihongAudio.cat
+PnpLockdown = 1
+
+[SourceDisksNames]
+1 = %DiskName%,,,""
+
+[SourceDisksFiles]
+CaihongAudio.sys = 1,,
+
+[DestinationDirs]
+CaihongAudio.CopyList = 13
+
+[Manufacturer]
+%MfgName% = CaihongAudio, NTarm64
+
+[CaihongAudio.NTarm64]
+%CaihongAudio.DeviceDesc% = CaihongAudio_Inst, ACPI\CAIH0005
+%CaihongAudio.DeviceDesc% = CaihongAudio_Inst, ROOT\CAIHAUD
+
+[CaihongAudio_Inst.NT]
+Include   = ks.inf,wdmaudio.inf
+Needs     = KS.Registration,WDMAUDIO.Registration
+CopyFiles = CaihongAudio.CopyList
+AddReg    = CaihongAudio.AddReg
+
+[CaihongAudio.CopyList]
+CaihongAudio.sys
+
+[CaihongAudio.AddReg]
+HKR,,AssociatedFilters,,"wdmaud,redbook"
+HKR,,Driver,,CaihongAudio.sys
+HKR,Drivers,SubClasses,,"wave,mixer"
+HKR,Drivers\wave\wdmaud.drv,Driver,,wdmaud.drv
+HKR,Drivers\mixer\wdmaud.drv,Driver,,wdmaud.drv
+HKR,Drivers\wave\wdmaud.drv,Description,,%CaihongAudio.DeviceDesc%
+HKR,Drivers\mixer\wdmaud.drv,Description,,%CaihongAudio.DeviceDesc%
+
+[CaihongAudio_Inst.NT.HW]
+AddReg = CaihongAudio.Security.AddReg
+
+[CaihongAudio.Security.AddReg]
+HKR,,DeviceType,0x10001,0x0000001D
+HKR,,Security,,"D:P(A;;GA;;;SY)(A;;GRGWGX;;;BA)(A;;GRGWGX;;;WD)(A;;GRGWGX;;;RC)"
+
+[CaihongAudio_Inst.NT.Interfaces]
+AddInterface = %KSCATEGORY_AUDIO%,    %KSNAME_WaveSpeaker%, CaihongAudio.I.WaveSpeaker
+AddInterface = %KSCATEGORY_RENDER%,   %KSNAME_WaveSpeaker%, CaihongAudio.I.WaveSpeaker
+AddInterface = %KSCATEGORY_REALTIME%, %KSNAME_WaveSpeaker%, CaihongAudio.I.WaveSpeaker
+AddInterface = %KSCATEGORY_AUDIO%,    %KSNAME_TopoSpeaker%, CaihongAudio.I.TopoSpeaker
+AddInterface = %KSCATEGORY_TOPOLOGY%, %KSNAME_TopoSpeaker%, CaihongAudio.I.TopoSpeaker
+AddInterface = %KSCATEGORY_AUDIO%,    %KSNAME_WaveMic%,     CaihongAudio.I.WaveMic
+AddInterface = %KSCATEGORY_CAPTURE%,  %KSNAME_WaveMic%,     CaihongAudio.I.WaveMic
+AddInterface = %KSCATEGORY_REALTIME%, %KSNAME_WaveMic%,     CaihongAudio.I.WaveMic
+AddInterface = %KSCATEGORY_AUDIO%,    %KSNAME_TopoMic%,     CaihongAudio.I.TopoMic
+AddInterface = %KSCATEGORY_TOPOLOGY%, %KSNAME_TopoMic%,     CaihongAudio.I.TopoMic
+
+[CaihongAudio.I.WaveSpeaker]
+AddReg = CaihongAudio.I.WaveSpeaker.AddReg
+
+[CaihongAudio.I.WaveSpeaker.AddReg]
+HKR,,CLSID,,%Proxy.CLSID%
+HKR,,FriendlyName,,%CaihongAudio.WaveSpeaker.FriendlyName%
+
+[CaihongAudio.I.TopoSpeaker]
+AddReg = CaihongAudio.I.TopoSpeaker.AddReg
+
+[CaihongAudio.I.TopoSpeaker.AddReg]
+HKR,,CLSID,,%Proxy.CLSID%
+HKR,,FriendlyName,,%CaihongAudio.TopoSpeaker.FriendlyName%
+HKR,EP\0,%PKEY_AudioEndpoint_Association%,,%KSNODETYPE_ANY%
+HKR,EP\0,%PKEY_AudioEndpoint_FormFactor%,0x00010001,0x00000001
+HKR,EP\0,%PKEY_AudioEndpoint_Supports_EventDriven_Mode%,0x00010001,0x00000001
+HKR,EP\0,%PKEY_AudioEngine_OEMFormat%,0x00000001,41,00,00,00,28,00,00,00,FE,FF,02,00,80,BB,00,00,00,EE,02,00,04,00,10,00,16,00,10,00,03,00,00,00,01,00,00,00,00,00,10,00,80,00,00,AA,00,38,9B,71
+
+[CaihongAudio.I.WaveMic]
+AddReg = CaihongAudio.I.WaveMic.AddReg
+
+[CaihongAudio.I.WaveMic.AddReg]
+HKR,,CLSID,,%Proxy.CLSID%
+HKR,,FriendlyName,,%CaihongAudio.WaveMic.FriendlyName%
+
+[CaihongAudio.I.TopoMic]
+AddReg = CaihongAudio.I.TopoMic.AddReg
+
+[CaihongAudio.I.TopoMic.AddReg]
+HKR,,CLSID,,%Proxy.CLSID%
+HKR,,FriendlyName,,%CaihongAudio.TopoMic.FriendlyName%
+HKR,EP\0,%PKEY_AudioEndpoint_Association%,,%KSNODETYPE_ANY%
+HKR,EP\0,%PKEY_AudioEndpoint_FormFactor%,0x00010001,0x00000004
+HKR,EP\0,%PKEY_AudioEndpoint_Supports_EventDriven_Mode%,0x00010001,0x00000001
+HKR,EP\0,%PKEY_AudioEngine_OEMFormat%,0x00000001,41,00,00,00,28,00,00,00,FE,FF,02,00,80,BB,00,00,00,EE,02,00,04,00,10,00,16,00,10,00,03,00,00,00,01,00,00,00,00,00,10,00,80,00,00,AA,00,38,9B,71
+
+[CaihongAudio_Inst.NT.Services]
+AddService = CaihongAudio, 0x00000002, CaihongAudio_Service_Inst
+
+[CaihongAudio_Service_Inst]
+DisplayName   = %CaihongAudio.SvcDesc%
+ServiceType   = 1
+StartType     = 3
+ErrorControl  = 1
+ServiceBinary = %13%\CaihongAudio.sys
+
+[Strings]
+MfgName                                 = "SharkyWoA (caihong / OPD2404)"
+DiskName                                = "OnePlus Pad Pro Audio Driver Disk"
+CaihongAudio.DeviceDesc                 = "OnePlus Pad Pro 6-Speaker AudioReach (6x AW88261)"
+CaihongAudio.SvcDesc                    = "Caihong ADSP AudioReach PortCls WaveRT Driver"
+CaihongAudio.WaveSpeaker.FriendlyName   = "OnePlus Pad Pro Speakers Wave"
+CaihongAudio.TopoSpeaker.FriendlyName   = "OnePlus Pad Pro Speakers"
+CaihongAudio.WaveMic.FriendlyName       = "OnePlus Pad Pro Microphone Array Wave"
+CaihongAudio.TopoMic.FriendlyName       = "OnePlus Pad Pro Microphone Array"
+
+KSNAME_WaveSpeaker                      = "WaveSpeaker"
+KSNAME_TopoSpeaker                      = "TopoSpeaker"
+KSNAME_WaveMic                          = "WaveMic"
+KSNAME_TopoMic                          = "TopoMic"
+Proxy.CLSID                             = "{17CCA71B-ECD7-11D0-B908-00A0C9223196}"
+KSCATEGORY_AUDIO                        = "{6994AD04-93EF-11D0-A3CC-00A0C9223196}"
+KSCATEGORY_RENDER                       = "{65E8773E-8F56-11D0-A3B9-00A0C9223196}"
+KSCATEGORY_CAPTURE                      = "{65E8773D-8F56-11D0-A3B9-00A0C9223196}"
+KSCATEGORY_REALTIME                     = "{EB115FFC-10C8-4964-831D-6DCB02E6F23F}"
+KSCATEGORY_TOPOLOGY                     = "{DDA54A40-1E4C-11D1-A050-405705C10000}"
+KSNODETYPE_ANY                          = "{00000000-0000-0000-0000-000000000000}"
+PKEY_AudioEndpoint_Association          = "{1DA5D803-D492-4EDD-8C23-E0C0FFEE7F0E},2"
+PKEY_AudioEndpoint_FormFactor           = "{1DA5D803-D492-4EDD-8C23-E0C0FFEE7F0E},0"
+PKEY_AudioEndpoint_Supports_EventDriven_Mode = "{1DA5D803-D492-4EDD-8C23-E0C0FFEE7F0E},7"
+PKEY_AudioEngine_OEMFormat              = "{E4870E26-3CC5-4CD2-BA46-CA0A9A70ED04},3"

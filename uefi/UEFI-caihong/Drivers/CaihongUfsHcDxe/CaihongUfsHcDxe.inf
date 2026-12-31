@@ -1,0 +1,32 @@
+[Defines]
+  INF_VERSION                    = 0x0001001A
+  BASE_NAME                      = CaihongUfsHcDxe
+  FILE_GUID                      = 9F6B4E12-8650-4A1D-91A2-434149484F02
+  MODULE_TYPE                    = DXE_DRIVER
+  VERSION_STRING                 = 1.0
+  ENTRY_POINT                    = CaihongUfsHcDxeEntry
+
+[Sources]
+  CaihongUfsHcDxe.c
+
+[Packages]
+  MdePkg/MdePkg.dec
+  MdeModulePkg/MdeModulePkg.dec
+
+[LibraryClasses]
+  BaseLib
+  BaseMemoryLib
+  CacheMaintenanceLib
+  DebugLib
+  IoLib
+  MemoryAllocationLib
+  UefiBootServicesTableLib
+  UefiDriverEntryPoint
+
+[Protocols]
+  gEfiDevicePathProtocolGuid
+  gEdkiiUfsHostControllerProtocolGuid
+  gEdkiiUfsHcPlatformProtocolGuid
+
+[Depex]
+  TRUE

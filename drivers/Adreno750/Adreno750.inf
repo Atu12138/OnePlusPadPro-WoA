@@ -1,0 +1,142 @@
+[Version]
+Signature="$WINDOWS NT$"
+Class=Display
+ClassGuid={4D36E968-E325-11CE-BFC1-08002BE10318}
+Provider=%Provider%
+DriverVer   = 12/31/2026,1.3.5.0
+CatalogFile=Adreno750.cat
+PnpLockdown=1
+
+[DestinationDirs]
+Adreno750_Kmd=12
+Adreno750_Fw=12,adreno750
+Adreno750_Umd=11
+Adreno750_Umd32=16425
+
+[SourceDisksNames]
+1=%Disk%,,,
+
+[SourceDisksFiles]
+Adreno750.sys=1
+gen70900_sqe.fw=1
+gen70900_aqe.fw=1
+gmu_gen70900.bin=1
+gen70900_zap.mbn=1
+adreno740_d3d11umd.dll=1
+adreno740_d3d12umd.dll=1
+vulkan_freedreno.dll=1
+adreno740_ogl.dll=1
+adreno740_ogl_freedreno.dll=1
+adreno740_ogl_zink.dll=1
+freedreno_icd.aarch64.json=1
+adreno740_opencl.dll=1
+OpenCL.dll=1
+adreno740_d3d11umd_x86.dll=1
+adreno740_d3d12umd_x86.dll=1
+vulkan_freedreno_x86.dll=1
+adreno740_ogl_x86.dll=1
+adreno740_ogl_freedreno_x86.dll=1
+adreno740_ogl_zink_x86.dll=1
+freedreno_icd.x86.json=1
+adreno740_opencl_x86.dll=1
+OpenCL_x86.dll=1
+
+[Manufacturer]
+%Mfg%=Adreno750,NTarm64.10.0
+
+[Adreno750.NTarm64.10.0]
+%Desc%=Adreno750_Inst,ACPI\QCOM0750
+
+[Adreno750_Inst]
+FeatureScore=CA
+CopyFiles=Adreno750_Kmd,Adreno750_Fw,Adreno750_Umd,Adreno750_Umd32
+AddReg=Adreno750_AddReg,Adreno750_UmdReg
+
+[Adreno750_Kmd]
+Adreno750.sys
+
+[Adreno750_Fw]
+gen70900_sqe.fw
+gen70900_aqe.fw
+gmu_gen70900.bin
+gen70900_zap.mbn
+
+[Adreno750_Umd]
+adreno740_d3d11umd.dll
+vulkan_freedreno.dll
+freedreno_icd.aarch64.json
+adreno740_ogl.dll
+adreno740_ogl_zink.dll
+adreno740_ogl_freedreno.dll
+adreno740_d3d12umd.dll
+adreno740_opencl.dll
+OpenCL.dll
+
+[Adreno750_Umd32]
+adreno740_d3d11umd_x86.dll
+adreno740_d3d12umd_x86.dll
+vulkan_freedreno_x86.dll
+adreno740_ogl_x86.dll
+adreno740_ogl_freedreno_x86.dll
+adreno740_ogl_zink_x86.dll
+freedreno_icd.x86.json
+adreno740_opencl_x86.dll
+OpenCL.dll,OpenCL_x86.dll
+
+[Adreno750_AddReg]
+HKR,,HardwareInformation.ChipType,0x00000000,"Adreno 750"
+HKR,,HardwareInformation.AdapterString,0x00000000,"Adreno 750"
+HKR,,HardwareInformation.DacType,0x00000000,"Integrated RAMDAC"
+HKR,,HardwareInformation.BiosString,0x00000000,"A750.OPD2404.2026"
+HKR,,HardwareInformation.qwMemorySize,0x000B0001,0x00,0x00,0x00,0xC0,0x01,0x00,0x00,0x00
+
+[Adreno750_UmdReg]
+HKR,,InstalledDisplayDrivers,0x00010000,"adreno740_d3d11umd","adreno740_d3d12umd"
+HKR,,InstalledDisplayDriversWow,0x00010000,"adreno740_d3d11umd_x86","adreno740_d3d12umd_x86"
+HKR,,UserModeDriverName,0x00010000,"<>","adreno740_d3d11umd.dll","adreno740_d3d11umd.dll","adreno740_d3d12umd.dll"
+HKR,,UserModeDriverNameWow,0x00010000,"<>","adreno740_d3d11umd_x86.dll","adreno740_d3d11umd_x86.dll","adreno740_d3d12umd_x86.dll"
+HKR,,UserModeDriverNameD3D12,0x00000000,"adreno740_d3d12umd.dll"
+HKR,,UserModeDriverNameD3D12Wow,0x00000000,"adreno740_d3d12umd_x86.dll"
+HKR,,OpenGLDriverName,0x00010000,"adreno740_ogl.dll"
+HKR,,OpenGLDriverNameWoW,0x00010000,"adreno740_ogl_x86.dll"
+HKR,,OpenGLFlags,0x00010001,0x00000003
+HKR,,OpenGLFlagsWoW,0x00010001,0x00000003
+HKR,,OpenGLVersion,0x00010001,0x00001000
+HKR,,OpenGLVersionWoW,0x00010001,0x00001000
+HKR,,VulkanDriverName,0x00010000,"vulkan_freedreno.dll"
+HKR,,VulkanDriverNameWoW,0x00010000,"vulkan_freedreno_x86.dll"
+HKR,,OpenCLDriverName,0x00010000,"adreno740_opencl.dll"
+HKR,,OpenCLDriverNameWoW,0x00010000,"adreno740_opencl_x86.dll"
+HKR,,UserModeDriverGUID,0x00000000,"{7B3E2F10-5230-4740-A740-5849414F4D49}"
+HKLM,"SOFTWARE\Khronos\Vulkan\Drivers","%11%\freedreno_icd.aarch64.json",0x00010001,0
+HKLM,"SOFTWARE\WOW6432Node\Khronos\Vulkan\Drivers","%16425%\freedreno_icd.x86.json",0x00010001,0
+HKLM,"SOFTWARE\Khronos\OpenCL\Vendors","%11%\adreno740_opencl.dll",0x00010001,0
+HKLM,"SOFTWARE\WOW6432Node\Khronos\OpenCL\Vendors","%16425%\adreno740_opencl_x86.dll",0x00010001,0
+HKLM,"SYSTEM\CurrentControlSet\Control\Session Manager\Environment","ADRENO_D3D11_VIDEO_ENABLE_IRIS_DECODE",0x00000000,"1"
+HKLM,"SYSTEM\CurrentControlSet\Control\Session Manager\Environment","ADRENO_D3D11_VIDEO_ZC",0x00000000,"1"
+HKLM,"SYSTEM\CurrentControlSet\Control\Session Manager\Environment","ADRENO_D3D11_VIDEO_ENABLE_AV1_DXVA",0x00000000,"1"
+HKLM,"SYSTEM\CurrentControlSet\Control\Session Manager\Environment","MESA_SHADER_CACHE_DIR",0x00000000,"C:\ProgramData\Adreno750\ShaderCache"
+HKLM,"SYSTEM\CurrentControlSet\Control\Session Manager\Environment","MESA_SHADER_CACHE_MAX_SIZE",0x00000000,"2G"
+HKLM,"SYSTEM\CurrentControlSet\Control\Session Manager\Environment","MESA_GLSL_CACHE_DISABLE",0x00000000,"false"
+HKLM,"SYSTEM\CurrentControlSet\Control\Session Manager\Environment","MESA_GLSL_CACHE_DIR",0x00000000,"C:\ProgramData\Adreno750\ShaderCache"
+HKLM,"SYSTEM\CurrentControlSet\Control\Session Manager\Environment","DXVK_STATE_CACHE_PATH",0x00000000,"C:\ProgramData\Adreno750\ShaderCache"
+HKLM,"SYSTEM\CurrentControlSet\Control\Session Manager\Environment","VKD3D_SHADER_CACHE_PATH",0x00000000,"C:\ProgramData\Adreno750\ShaderCache"
+
+[Adreno750_Inst.Services]
+AddService=Adreno750,0x00000002,Adreno750_Svc
+
+[Adreno750_Svc]
+DisplayName=%Desc%
+ServiceType=1
+StartType=3
+ErrorControl=1
+LoadOrderGroup=Video
+ServiceBinary=%12%\Adreno750.sys
+
+[Strings]
+Provider="Sheng"
+Mfg="Qualcomm"
+Desc="Qualcomm(R) Adreno(TM) 750"
+Disk="Adreno 750 WDDM 2.7 Driver Disk (OPD2404 DPU10 + UMD)"
+
+[End of file.]

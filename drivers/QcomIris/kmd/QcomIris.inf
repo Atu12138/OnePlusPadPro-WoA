@@ -1,0 +1,135 @@
+[Version]
+Signature   = "$WINDOWS NT$"
+Class       = MEDIA
+ClassGuid   = {4d36e96c-e325-11ce-bfc1-08002be10318}
+Provider    = %Mfg%
+CatalogFile = QcomIris.cat
+DriverVer   = 12/30/2026,2.6.9.5
+PnpLockdown = 1
+
+[DestinationDirs]
+DefaultDestDir     = 13
+QcomIris_Mft64     = 11
+QcomIris_Mft32     = 16425
+QcomIris_Fw        = 12,qcomiris
+
+[SourceDisksNames]
+1 = %DiskName%,,,""
+
+[SourceDisksFiles]
+QcomIris.sys           = 1
+WinQcomIrisMft.dll     = 1
+WinQcomIrisMft_x86.dll = 1
+vpu33_4v.mbn           = 1
+
+[Manufacturer]
+%Mfg% = Standard,NTARM64
+
+; Each hardware ID is its own models entry: only the first ID on a line is a
+; hardware ID, the rest are compatible IDs (lower driver rank). ROOT\QcomIris
+; must match as an exact HWID so pnputil/Windows accepts newer DriverVer
+; packages for ROOT\QCOMIRIS\0000 instead of keeping the older compatible-ID match.
+[Standard.NTARM64]
+%DevDesc%     = QcomIris_Inst, ACPI\CAIH000A
+%DevDescRoot% = QcomIris_Inst, ROOT\QcomIris
+
+[QcomIris_Inst.NTARM64]
+CopyFiles = QcomIris_Copy, QcomIris_Mft64, QcomIris_Mft32, QcomIris_Fw
+AddReg    = QcomIris_MftReg
+
+[QcomIris_Copy]
+QcomIris.sys
+
+[QcomIris_Mft64]
+WinQcomIrisMft.dll
+
+[QcomIris_Mft32]
+WinQcomIrisMft_x86.dll
+
+[QcomIris_Fw]
+vpu33_4v.mbn
+
+[QcomIris_Inst.NTARM64.Services]
+AddService = QcomIris, 0x00000002, QcomIris_Svc
+
+[QcomIris_Svc]
+DisplayName   = %SvcDesc%
+ServiceType   = 1
+StartType     = 3
+ErrorControl  = 1
+ServiceBinary = %13%\QcomIris.sys
+
+; ---------------------------------------------------------------------------
+; Media Foundation MFT registration (native ARM64 + WOW64 x86)
+; CLSIDs: decoder {7A85501D-3C14-4F90-B217-5348454E4701}
+;         encoder {7A85501D-3C14-4F90-B217-5348454E4702}
+; Decoder: H.264 / HEVC / VP9 / AV1 -> NV12 / P010
+; Encoder: NV12 / IYUV / I420 / P010 -> H.264 / HEVC
+; ---------------------------------------------------------------------------
+[QcomIris_MftReg]
+; --- Native ARM64 COM classes ---
+HKLM,"SOFTWARE\Classes\CLSID\{7A85501D-3C14-4F90-B217-5348454E4701}",,0x00000000,"%DescDecMft%"
+HKLM,"SOFTWARE\Classes\CLSID\{7A85501D-3C14-4F90-B217-5348454E4701}\InprocServer32",,0x00000000,"%11%\WinQcomIrisMft.dll"
+HKLM,"SOFTWARE\Classes\CLSID\{7A85501D-3C14-4F90-B217-5348454E4701}\InprocServer32","ThreadingModel",0x00000000,"Both"
+HKLM,"SOFTWARE\Classes\CLSID\{7A85501D-3C14-4F90-B217-5348454E4702}",,0x00000000,"%DescEncMft%"
+HKLM,"SOFTWARE\Classes\CLSID\{7A85501D-3C14-4F90-B217-5348454E4702}\InprocServer32",,0x00000000,"%11%\WinQcomIrisMft.dll"
+HKLM,"SOFTWARE\Classes\CLSID\{7A85501D-3C14-4F90-B217-5348454E4702}\InprocServer32","ThreadingModel",0x00000000,"Both"
+; --- WOW64 x86 COM classes (explicit WOW6432Node paths; FLG_ADDREG_32BITKEY is ignored on HKLM\SOFTWARE\Classes in NTARM64 INFs) ---
+HKLM,"SOFTWARE\Classes\WOW6432Node\CLSID\{7A85501D-3C14-4F90-B217-5348454E4701}",,0x00000000,"%DescDecMft%"
+HKLM,"SOFTWARE\Classes\WOW6432Node\CLSID\{7A85501D-3C14-4F90-B217-5348454E4701}\InprocServer32",,0x00000000,"%16425%\WinQcomIrisMft_x86.dll"
+HKLM,"SOFTWARE\Classes\WOW6432Node\CLSID\{7A85501D-3C14-4F90-B217-5348454E4701}\InprocServer32","ThreadingModel",0x00000000,"Both"
+HKLM,"SOFTWARE\Classes\WOW6432Node\CLSID\{7A85501D-3C14-4F90-B217-5348454E4702}",,0x00000000,"%DescEncMft%"
+HKLM,"SOFTWARE\Classes\WOW6432Node\CLSID\{7A85501D-3C14-4F90-B217-5348454E4702}\InprocServer32",,0x00000000,"%16425%\WinQcomIrisMft_x86.dll"
+HKLM,"SOFTWARE\Classes\WOW6432Node\CLSID\{7A85501D-3C14-4F90-B217-5348454E4702}\InprocServer32","ThreadingModel",0x00000000,"Both"
+HKLM,"SOFTWARE\WOW6432Node\Classes\CLSID\{7A85501D-3C14-4F90-B217-5348454E4701}",,0x00000000,"%DescDecMft%"
+HKLM,"SOFTWARE\WOW6432Node\Classes\CLSID\{7A85501D-3C14-4F90-B217-5348454E4701}\InprocServer32",,0x00000000,"%16425%\WinQcomIrisMft_x86.dll"
+HKLM,"SOFTWARE\WOW6432Node\Classes\CLSID\{7A85501D-3C14-4F90-B217-5348454E4701}\InprocServer32","ThreadingModel",0x00000000,"Both"
+HKLM,"SOFTWARE\WOW6432Node\Classes\CLSID\{7A85501D-3C14-4F90-B217-5348454E4702}",,0x00000000,"%DescEncMft%"
+HKLM,"SOFTWARE\WOW6432Node\Classes\CLSID\{7A85501D-3C14-4F90-B217-5348454E4702}\InprocServer32",,0x00000000,"%16425%\WinQcomIrisMft_x86.dll"
+HKLM,"SOFTWARE\WOW6432Node\Classes\CLSID\{7A85501D-3C14-4F90-B217-5348454E4702}\InprocServer32","ThreadingModel",0x00000000,"Both"
+
+; --- Native ARM64 MediaFoundation Transforms (decoder) ---
+HKLM,"SOFTWARE\Classes\MediaFoundation\Transforms\{7a85501d-3c14-4f90-b217-5348454e4701}",,0x00000000,"%DescDecMft%"
+HKLM,"SOFTWARE\Classes\MediaFoundation\Transforms\{7a85501d-3c14-4f90-b217-5348454e4701}","MFTFlags",0x00010001,0x00000001
+HKLM,"SOFTWARE\Classes\MediaFoundation\Transforms\{7a85501d-3c14-4f90-b217-5348454e4701}","InputTypes",0x00000001,76,69,64,73,00,00,10,00,80,00,00,AA,00,38,9B,71,48,32,36,34,00,00,10,00,80,00,00,AA,00,38,9B,71,76,69,64,73,00,00,10,00,80,00,00,AA,00,38,9B,71,48,45,56,43,00,00,10,00,80,00,00,AA,00,38,9B,71,76,69,64,73,00,00,10,00,80,00,00,AA,00,38,9B,71,56,50,39,30,00,00,10,00,80,00,00,AA,00,38,9B,71,76,69,64,73,00,00,10,00,80,00,00,AA,00,38,9B,71,41,56,30,31,00,00,10,00,80,00,00,AA,00,38,9B,71
+HKLM,"SOFTWARE\Classes\MediaFoundation\Transforms\{7a85501d-3c14-4f90-b217-5348454e4701}","OutputTypes",0x00000001,76,69,64,73,00,00,10,00,80,00,00,AA,00,38,9B,71,4E,56,31,32,00,00,10,00,80,00,00,AA,00,38,9B,71,76,69,64,73,00,00,10,00,80,00,00,AA,00,38,9B,71,50,30,31,30,00,00,10,00,80,00,00,AA,00,38,9B,71
+; 0x00000010 = FLG_ADDREG_KEYONLY (create Categories\<category>\<CLSID> key, same as MFTRegister)
+HKLM,"SOFTWARE\Classes\MediaFoundation\Transforms\Categories\{D6C02D4B-6833-45B4-971A-05A4B04BAB91}\{7a85501d-3c14-4f90-b217-5348454e4701}",,0x00000010
+; Note: MediaFoundation\Transforms\Preferred is TrustedInstaller-owned on Win11 (Error 5 in INF AddReg) -- never write it.
+; --- Native ARM64 MediaFoundation Transforms (encoder) ---
+HKLM,"SOFTWARE\Classes\MediaFoundation\Transforms\{7a85501d-3c14-4f90-b217-5348454e4702}",,0x00000000,"%DescEncMft%"
+HKLM,"SOFTWARE\Classes\MediaFoundation\Transforms\{7a85501d-3c14-4f90-b217-5348454e4702}","MFTFlags",0x00010001,0x00000001
+HKLM,"SOFTWARE\Classes\MediaFoundation\Transforms\{7a85501d-3c14-4f90-b217-5348454e4702}","InputTypes",0x00000001,76,69,64,73,00,00,10,00,80,00,00,AA,00,38,9B,71,4E,56,31,32,00,00,10,00,80,00,00,AA,00,38,9B,71,76,69,64,73,00,00,10,00,80,00,00,AA,00,38,9B,71,49,59,55,56,00,00,10,00,80,00,00,AA,00,38,9B,71,76,69,64,73,00,00,10,00,80,00,00,AA,00,38,9B,71,49,34,32,30,00,00,10,00,80,00,00,AA,00,38,9B,71,76,69,64,73,00,00,10,00,80,00,00,AA,00,38,9B,71,50,30,31,30,00,00,10,00,80,00,00,AA,00,38,9B,71
+HKLM,"SOFTWARE\Classes\MediaFoundation\Transforms\{7a85501d-3c14-4f90-b217-5348454e4702}","OutputTypes",0x00000001,76,69,64,73,00,00,10,00,80,00,00,AA,00,38,9B,71,48,32,36,34,00,00,10,00,80,00,00,AA,00,38,9B,71,76,69,64,73,00,00,10,00,80,00,00,AA,00,38,9B,71,48,45,56,43,00,00,10,00,80,00,00,AA,00,38,9B,71
+HKLM,"SOFTWARE\Classes\MediaFoundation\Transforms\Categories\{F79EAC7D-E545-4387-BDEE-D647D7BDE42A}\{7a85501d-3c14-4f90-b217-5348454e4702}",,0x00000010
+
+; --- WOW64 x86 MediaFoundation Transforms (decoder + encoder, both WOW6432Node registry views) ---
+HKLM,"SOFTWARE\Classes\WOW6432Node\MediaFoundation\Transforms\{7a85501d-3c14-4f90-b217-5348454e4701}",,0x00000000,"%DescDecMft%"
+HKLM,"SOFTWARE\Classes\WOW6432Node\MediaFoundation\Transforms\{7a85501d-3c14-4f90-b217-5348454e4701}","MFTFlags",0x00010001,0x00000001
+HKLM,"SOFTWARE\Classes\WOW6432Node\MediaFoundation\Transforms\{7a85501d-3c14-4f90-b217-5348454e4701}","InputTypes",0x00000001,76,69,64,73,00,00,10,00,80,00,00,AA,00,38,9B,71,48,32,36,34,00,00,10,00,80,00,00,AA,00,38,9B,71,76,69,64,73,00,00,10,00,80,00,00,AA,00,38,9B,71,48,45,56,43,00,00,10,00,80,00,00,AA,00,38,9B,71,76,69,64,73,00,00,10,00,80,00,00,AA,00,38,9B,71,56,50,39,30,00,00,10,00,80,00,00,AA,00,38,9B,71,76,69,64,73,00,00,10,00,80,00,00,AA,00,38,9B,71,41,56,30,31,00,00,10,00,80,00,00,AA,00,38,9B,71
+HKLM,"SOFTWARE\Classes\WOW6432Node\MediaFoundation\Transforms\{7a85501d-3c14-4f90-b217-5348454e4701}","OutputTypes",0x00000001,76,69,64,73,00,00,10,00,80,00,00,AA,00,38,9B,71,4E,56,31,32,00,00,10,00,80,00,00,AA,00,38,9B,71,76,69,64,73,00,00,10,00,80,00,00,AA,00,38,9B,71,50,30,31,30,00,00,10,00,80,00,00,AA,00,38,9B,71
+HKLM,"SOFTWARE\Classes\WOW6432Node\MediaFoundation\Transforms\Categories\{D6C02D4B-6833-45B4-971A-05A4B04BAB91}\{7a85501d-3c14-4f90-b217-5348454e4701}",,0x00000010
+HKLM,"SOFTWARE\Classes\WOW6432Node\MediaFoundation\Transforms\{7a85501d-3c14-4f90-b217-5348454e4702}",,0x00000000,"%DescEncMft%"
+HKLM,"SOFTWARE\Classes\WOW6432Node\MediaFoundation\Transforms\{7a85501d-3c14-4f90-b217-5348454e4702}","MFTFlags",0x00010001,0x00000001
+HKLM,"SOFTWARE\Classes\WOW6432Node\MediaFoundation\Transforms\{7a85501d-3c14-4f90-b217-5348454e4702}","InputTypes",0x00000001,76,69,64,73,00,00,10,00,80,00,00,AA,00,38,9B,71,4E,56,31,32,00,00,10,00,80,00,00,AA,00,38,9B,71,76,69,64,73,00,00,10,00,80,00,00,AA,00,38,9B,71,49,59,55,56,00,00,10,00,80,00,00,AA,00,38,9B,71,76,69,64,73,00,00,10,00,80,00,00,AA,00,38,9B,71,49,34,32,30,00,00,10,00,80,00,00,AA,00,38,9B,71,76,69,64,73,00,00,10,00,80,00,00,AA,00,38,9B,71,50,30,31,30,00,00,10,00,80,00,00,AA,00,38,9B,71
+HKLM,"SOFTWARE\Classes\WOW6432Node\MediaFoundation\Transforms\{7a85501d-3c14-4f90-b217-5348454e4702}","OutputTypes",0x00000001,76,69,64,73,00,00,10,00,80,00,00,AA,00,38,9B,71,48,32,36,34,00,00,10,00,80,00,00,AA,00,38,9B,71,76,69,64,73,00,00,10,00,80,00,00,AA,00,38,9B,71,48,45,56,43,00,00,10,00,80,00,00,AA,00,38,9B,71
+HKLM,"SOFTWARE\Classes\WOW6432Node\MediaFoundation\Transforms\Categories\{F79EAC7D-E545-4387-BDEE-D647D7BDE42A}\{7a85501d-3c14-4f90-b217-5348454e4702}",,0x00000010
+HKLM,"SOFTWARE\WOW6432Node\Classes\MediaFoundation\Transforms\{7a85501d-3c14-4f90-b217-5348454e4701}",,0x00000000,"%DescDecMft%"
+HKLM,"SOFTWARE\WOW6432Node\Classes\MediaFoundation\Transforms\{7a85501d-3c14-4f90-b217-5348454e4701}","MFTFlags",0x00010001,0x00000001
+HKLM,"SOFTWARE\WOW6432Node\Classes\MediaFoundation\Transforms\{7a85501d-3c14-4f90-b217-5348454e4701}","InputTypes",0x00000001,76,69,64,73,00,00,10,00,80,00,00,AA,00,38,9B,71,48,32,36,34,00,00,10,00,80,00,00,AA,00,38,9B,71,76,69,64,73,00,00,10,00,80,00,00,AA,00,38,9B,71,48,45,56,43,00,00,10,00,80,00,00,AA,00,38,9B,71,76,69,64,73,00,00,10,00,80,00,00,AA,00,38,9B,71,56,50,39,30,00,00,10,00,80,00,00,AA,00,38,9B,71,76,69,64,73,00,00,10,00,80,00,00,AA,00,38,9B,71,41,56,30,31,00,00,10,00,80,00,00,AA,00,38,9B,71
+HKLM,"SOFTWARE\WOW6432Node\Classes\MediaFoundation\Transforms\{7a85501d-3c14-4f90-b217-5348454e4701}","OutputTypes",0x00000001,76,69,64,73,00,00,10,00,80,00,00,AA,00,38,9B,71,4E,56,31,32,00,00,10,00,80,00,00,AA,00,38,9B,71,76,69,64,73,00,00,10,00,80,00,00,AA,00,38,9B,71,50,30,31,30,00,00,10,00,80,00,00,AA,00,38,9B,71
+HKLM,"SOFTWARE\WOW6432Node\Classes\MediaFoundation\Transforms\Categories\{D6C02D4B-6833-45B4-971A-05A4B04BAB91}\{7a85501d-3c14-4f90-b217-5348454e4701}",,0x00000010
+HKLM,"SOFTWARE\WOW6432Node\Classes\MediaFoundation\Transforms\{7a85501d-3c14-4f90-b217-5348454e4702}",,0x00000000,"%DescEncMft%"
+HKLM,"SOFTWARE\WOW6432Node\Classes\MediaFoundation\Transforms\{7a85501d-3c14-4f90-b217-5348454e4702}","MFTFlags",0x00010001,0x00000001
+HKLM,"SOFTWARE\WOW6432Node\Classes\MediaFoundation\Transforms\{7a85501d-3c14-4f90-b217-5348454e4702}","InputTypes",0x00000001,76,69,64,73,00,00,10,00,80,00,00,AA,00,38,9B,71,4E,56,31,32,00,00,10,00,80,00,00,AA,00,38,9B,71,76,69,64,73,00,00,10,00,80,00,00,AA,00,38,9B,71,49,59,55,56,00,00,10,00,80,00,00,AA,00,38,9B,71,76,69,64,73,00,00,10,00,80,00,00,AA,00,38,9B,71,49,34,32,30,00,00,10,00,80,00,00,AA,00,38,9B,71,76,69,64,73,00,00,10,00,80,00,00,AA,00,38,9B,71,50,30,31,30,00,00,10,00,80,00,00,AA,00,38,9B,71
+HKLM,"SOFTWARE\WOW6432Node\Classes\MediaFoundation\Transforms\{7a85501d-3c14-4f90-b217-5348454e4702}","OutputTypes",0x00000001,76,69,64,73,00,00,10,00,80,00,00,AA,00,38,9B,71,48,32,36,34,00,00,10,00,80,00,00,AA,00,38,9B,71,76,69,64,73,00,00,10,00,80,00,00,AA,00,38,9B,71,48,45,56,43,00,00,10,00,80,00,00,AA,00,38,9B,71
+HKLM,"SOFTWARE\WOW6432Node\Classes\MediaFoundation\Transforms\Categories\{F79EAC7D-E545-4387-BDEE-D647D7BDE42A}\{7a85501d-3c14-4f90-b217-5348454e4702}",,0x00000010
+
+[Strings]
+Mfg          = "WinCaihong / Qualcomm"
+DiskName     = "QcomIris (SM8650 OPD2404) Installation Disk"
+DevDesc      = "Qualcomm SM8650 Iris v3.3 Hardware Video Decoder & Encoder"
+DevDescRoot  = "Qualcomm SM8650 Iris v3.3 Video Codec (Root)"
+SvcDesc      = "Qualcomm SM8650 Iris v3.3 Video Codec Service"
+DescDecMft   = "Qualcomm SM8650 Iris v3.3 (OPD2404) Hardware Video Decoder"
+DescEncMft   = "Qualcomm SM8650 Iris v3.3 (OPD2404) Hardware Video Encoder"

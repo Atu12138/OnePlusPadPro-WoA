@@ -1,0 +1,35 @@
+# SharkyWoA-caihong - Modular Component Manifest for OnePlus Pad Pro (caihong / OPD2404, SM8650)
+[board]
+name = "caihong"
+model = "OnePlus Pad Pro (OPD2404 / OP5D77L1)"
+soc = "SM8650"
+soc_codename = "pineapple / Lanai"
+gpu = "Adreno 750 (GEN7_9_1, chipid 0x43051401)"
+panel_name = "CSOT NT36532 Dual-DSI DSC Video Mode"
+panel_width = 3000
+panel_height = 2120
+panel_hz = 120
+panel_hz_max = 144
+ram_gb_tested = 16
+ufs_lba_bytes = 4096
+misc_4k_lba = 8200
+
+[windows]
+version = "24H2/26H2"
+edition_name = "Windows 11 Pro"
+arch = "ARM64"
+
+[uefi]
+base_repo = "Project-Silicium/Mu-Silicium"
+silicon_pkg = "LanaiPkg"
+platform_pkg = "Platforms/OnePlus/caihongPkg"
+fd_base = "0xA7100000"
+fd_size = "0x00400000"
+boot_image_header_version = 4
+framebuffer_base = "0xD5100000"
+framebuffer_size = "0x02B00000"
+
+[roadmap]
+phase1 = "UEFI-caihong + SM8650/OPD2404 ACPI + Open-Source UFS + SimpleFB + Sharky Boot Menu"
+phase2 = "SM8650Kit + GptGuard + NovatekTouch (NT36532) + QcomUsb + QcomPower + Installer"
+phase3 = "CaihongPcie0Dxe + WCN7850 Wi-Fi/BT + SM8650Perf + Adreno 750 KMD/Mesa/DXVK + Audio + Pogo Keyboard"

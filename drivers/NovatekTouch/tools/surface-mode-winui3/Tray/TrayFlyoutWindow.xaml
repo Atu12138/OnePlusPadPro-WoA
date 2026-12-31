@@ -1,0 +1,93 @@
+<Window x:Class="ShengControlCenter.TrayFlyoutWindow"
+ xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+ <Window.SystemBackdrop><DesktopAcrylicBackdrop/></Window.SystemBackdrop>
+ <Grid x:Name="Root" RequestedTheme="Light" RowDefinitions="Auto,*,Auto" Padding="18,12,18,14" RowSpacing="10">
+  <Grid ColumnDefinitions="*,Auto,Auto,Auto,Auto" ColumnSpacing="6">
+   <TextBlock x:Name="TitleText" FontSize="20" FontWeight="SemiBold" VerticalAlignment="Center"/>
+   <Border Grid.Column="1" Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="4" Padding="10,5" VerticalAlignment="Center">
+    <TextBlock x:Name="Battery" FontWeight="SemiBold" FontSize="13"/>
+   </Border>
+   <Button x:Name="LangBtn" Grid.Column="2" Click="ChangeLang" MinWidth="40" FontSize="13"/>
+   <Button x:Name="ThemeBtn" Grid.Column="3" Click="ChangeTheme">
+    <FontIcon x:Name="ThemeIcon" FontFamily="Segoe Fluent Icons" Glyph="&#xE708;" FontSize="17"/>
+   </Button>
+   <Button x:Name="OpenBtn" Grid.Column="4" Click="Open"/>
+  </Grid>
+  <ScrollViewer x:Name="Scroller" Grid.Row="1">
+   <StackPanel Spacing="10" Padding="1,0,6,4">
+    <TextBlock x:Name="ErrorText" TextWrapping="Wrap" Foreground="{ThemeResource SystemFillColorCriticalBrush}" Visibility="Collapsed"/>
+    <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+            BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}"
+            BorderThickness="1" CornerRadius="8" Padding="14,10">
+     <StackPanel Spacing="8">
+      <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="10">
+       <Grid Width="32" Height="32" VerticalAlignment="Center">
+        <Border x:Name="TorchOffBadge" CornerRadius="6" Background="{ThemeResource SubtleFillColorSecondaryBrush}"/>
+        <Border x:Name="TorchOnBadge" CornerRadius="6" Background="{ThemeResource AccentFillColorDefaultBrush}" Opacity="0"/>
+        <FontIcon x:Name="TorchIconOff" FontFamily="Segoe Fluent Icons" Glyph="&#xE754;" FontSize="15"
+                  Foreground="{ThemeResource TextFillColorPrimaryBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+        <FontIcon x:Name="TorchIconOn" FontFamily="Segoe Fluent Icons" Glyph="&#xE754;" FontSize="15" Opacity="0"
+                  Foreground="{ThemeResource TextOnAccentFillColorPrimaryBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+       </Grid>
+       <TextBlock x:Name="TorchLabel" Grid.Column="1" FontWeight="SemiBold" FontSize="14" VerticalAlignment="Center"/>
+       <TextBlock x:Name="TorchPercent" Grid.Column="2" MinWidth="36" TextAlignment="Right"
+                  VerticalAlignment="Center" FontSize="13" FontWeight="SemiBold"
+                  Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+       <ToggleSwitch x:Name="TorchSwitch" Grid.Column="3" MinWidth="0" OnContent="" OffContent=""
+                     Margin="0,-2,-8,-2" VerticalAlignment="Center" IsEnabled="False"/>
+      </Grid>
+      <Slider x:Name="TorchSlider" Minimum="1" Maximum="16" StepFrequency="1" SmallChange="1" LargeChange="4"
+              Value="16" IsEnabled="False" IsThumbToolTipEnabled="False" Margin="0,-2,0,-2"/>
+      <TextBlock x:Name="TorchHint" FontSize="12" TextWrapping="Wrap" Visibility="Collapsed"
+                 AutomationProperties.LiveSetting="Polite" Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+     </StackPanel>
+    </Border>
+    <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+            BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}"
+            BorderThickness="1" CornerRadius="8" Padding="14,10">
+     <StackPanel Spacing="8">
+      <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="10">
+       <Grid Width="32" Height="32" VerticalAlignment="Center">
+        <Border x:Name="BypassOffBadge" CornerRadius="6" Background="{ThemeResource SubtleFillColorSecondaryBrush}"/>
+        <Border x:Name="BypassOnBadge" CornerRadius="6" Background="{ThemeResource AccentFillColorDefaultBrush}" Opacity="0"/>
+        <FontIcon x:Name="BypassIconOff" FontFamily="Segoe Fluent Icons" Glyph="&#xE83E;" FontSize="15"
+                  Foreground="{ThemeResource TextFillColorPrimaryBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+        <FontIcon x:Name="BypassIconOn" FontFamily="Segoe Fluent Icons" Glyph="&#xE83E;" FontSize="15" Opacity="0"
+                  Foreground="{ThemeResource TextOnAccentFillColorPrimaryBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+       </Grid>
+       <TextBlock x:Name="BypassLabel" Grid.Column="1" FontWeight="SemiBold" FontSize="14" VerticalAlignment="Center"/>
+       <TextBlock x:Name="BypassPercent" Grid.Column="2" MinWidth="36" TextAlignment="Right"
+                  VerticalAlignment="Center" FontSize="13" FontWeight="SemiBold"
+                  Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+       <ToggleSwitch x:Name="BypassSwitch" Grid.Column="3" MinWidth="0" OnContent="" OffContent=""
+                     Margin="0,-2,-8,-2" VerticalAlignment="Center"/>
+      </Grid>
+      <Slider x:Name="BypassSlider" Minimum="50" Maximum="100" StepFrequency="5" SmallChange="5" LargeChange="10"
+              Value="80" IsThumbToolTipEnabled="False" Margin="0,-2,0,-2"/>
+      <TextBlock x:Name="BypassResult" FontSize="12" TextWrapping="Wrap"
+                 AutomationProperties.LiveSetting="Polite" Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+     </StackPanel>
+    </Border>
+    <TextBlock x:Name="RotationHeader" FontWeight="SemiBold"/>
+    <Grid x:Name="RotationPills"/>
+    <TextBlock x:Name="SurfaceHeader" FontWeight="SemiBold"/>
+    <Grid x:Name="Surface"/>
+    <TextBlock x:Name="PerfHeader" FontWeight="SemiBold"/>
+    <Grid x:Name="Performance"/>
+    <TextBlock x:Name="ThermalHeader" FontWeight="SemiBold"/>
+    <Grid x:Name="Thermal"/>
+    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+     <TextBlock x:Name="HudHeader" VerticalAlignment="Center" FontWeight="SemiBold"/>
+     <ToggleSwitch x:Name="Master" Grid.Column="1" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+    </Grid>
+    <Grid x:Name="Metrics"/>
+   </StackPanel>
+  </ScrollViewer>
+  <Grid Grid.Row="2" ColumnDefinitions="*,*,*" ColumnSpacing="8">
+   <Button x:Name="AudioBtn" Click="Audio" HorizontalAlignment="Stretch"/>
+   <Button x:Name="GraphicsBtn" Grid.Column="1" Click="Graphics" HorizontalAlignment="Stretch"/>
+   <Button x:Name="QuitBtn" Grid.Column="2" Click="Quit" HorizontalAlignment="Stretch"/>
+  </Grid>
+ </Grid>
+</Window>

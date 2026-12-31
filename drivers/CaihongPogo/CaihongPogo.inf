@@ -1,0 +1,47 @@
+[Version]
+Signature   = "$WINDOWS NT$"
+Class       = HIDClass
+ClassGuid   = {745a17a0-74d3-11d0-b6fe-00a0c90f57da}
+Provider    = %ProviderName%
+DriverVer   = 12/31/2026,1.2.6.0
+CatalogFile = CaihongPogo.cat
+PnpLockdown = 1
+
+[DestinationDirs]
+DefaultDestDir = 13
+
+[SourceDisksNames]
+1 = %DiskName%
+
+[SourceDisksFiles]
+CaihongPogo.sys = 1
+
+[Manufacturer]
+%ManufacturerName% = Models,NTARM64
+
+[Models.NTARM64]
+%DeviceName% = CaihongPogo_Inst, ACPI\CAIH0004
+%DeviceName% = CaihongPogo_Inst, ROOT\CAIHPOGO
+
+[CaihongPogo_Inst.NT]
+CopyFiles = CaihongPogo_Copy
+
+[CaihongPogo_Copy]
+CaihongPogo.sys
+
+[CaihongPogo_Inst.NT.Services]
+AddService = CaihongPogo, 0x00000002, CaihongPogo_Service
+
+[CaihongPogo_Service]
+DisplayName   = %ServiceDesc%
+ServiceType   = 1
+StartType     = 3
+ErrorControl  = 1
+ServiceBinary = %13%\CaihongPogo.sys
+
+[Strings]
+ProviderName     = "SharkyWoA (caihong / OPD2404)"
+ManufacturerName = "OnePlus / Qualcomm"
+DiskName         = "Caihong Pogo Keyboard Driver Disk"
+DeviceName       = "OnePlus Pad Pro Official Pogo Keyboard & Precision Touchpad"
+ServiceDesc      = "Caihong Tinno One-Wire Pogo Keyboard & Precision Touchpad HID Minidriver"

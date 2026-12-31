@@ -1,0 +1,23 @@
+[Defines]
+  INF_VERSION                    = 0x0001001A
+  BASE_NAME                      = CaihongBootGuardDxe
+  FILE_GUID                      = 4C6A9E21-8650-4B18-9F12-434149484F03
+  MODULE_TYPE                    = DXE_DRIVER
+  VERSION_STRING                 = 1.0
+  ENTRY_POINT                    = CaihongBootGuardDxeEntry
+
+[Sources]
+  CaihongBootGuardDxe.c
+
+[Packages]
+  MdePkg/MdePkg.dec
+
+[LibraryClasses]
+  UefiBootServicesTableLib
+  UefiDriverEntryPoint
+
+[Guids]
+  gEfiEventExitBootServicesGuid
+
+[Depex]
+  TRUE

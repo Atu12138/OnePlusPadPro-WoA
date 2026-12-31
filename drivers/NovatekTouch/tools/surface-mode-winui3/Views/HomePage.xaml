@@ -1,0 +1,116 @@
+<Page x:Class="ShengControlCenter.HomePage"
+ xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+ <ScrollView x:Name="MainScroll" HorizontalScrollMode="Disabled" HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Auto">
+  <Grid Padding="26,20,26,36">
+   <StackPanel MaxWidth="1040" HorizontalAlignment="Stretch" Spacing="14">
+   <TextBlock x:Name="PageTitle" Style="{ThemeResource TitleTextBlockStyle}"/>
+   <TextBlock x:Name="ErrorText" TextWrapping="Wrap" Foreground="{ThemeResource SystemFillColorCriticalBrush}" Visibility="Collapsed"/>
+   <Border Style="{StaticResource Card}">
+    <StackPanel Spacing="10">
+     <TextBlock x:Name="DisplaySection" Style="{StaticResource Section}"/>
+     <Grid x:Name="Resolution"/>
+     <Grid x:Name="RefreshRate"/>
+     <TextBlock x:Name="ScalingHeader" FontWeight="SemiBold"/>
+     <Grid x:Name="Scaling"/>
+     <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+      <TextBlock x:Name="OutputHeader" FontWeight="SemiBold" VerticalAlignment="Center"/>
+      <TextBlock x:Name="OutputHint" Grid.Column="1" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" VerticalAlignment="Center" TextWrapping="Wrap" Visibility="Collapsed"/>
+     </Grid>
+     <Grid x:Name="Output"/>
+    </StackPanel>
+   </Border>
+   <Border Style="{StaticResource Card}">
+    <StackPanel Spacing="10">
+     <TextBlock x:Name="PerfSection" Style="{StaticResource Section}"/>
+     <TextBlock x:Name="LiveStats" FontSize="16" TextWrapping="Wrap"/>
+     <Grid x:Name="Performance"/>
+     <TextBlock x:Name="ThermalHeader" FontWeight="SemiBold"/>
+     <Grid x:Name="Thermal"/>
+    </StackPanel>
+   </Border>
+   <Border Style="{StaticResource Card}">
+    <StackPanel Spacing="10">
+     <TextBlock x:Name="TouchSection" Style="{StaticResource Section}"/>
+     <Grid x:Name="Surface"/>
+     <ToggleSwitch x:Name="HighResponse"/>
+     <TextBlock x:Name="PenAreaHeader" FontWeight="SemiBold"/>
+     <Grid x:Name="Area"/>
+     <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+      <ComboBox x:Name="Middle" MinHeight="40" HorizontalAlignment="Stretch"/>
+      <ComboBox x:Name="Lower" Grid.Column="1" MinHeight="40" HorizontalAlignment="Stretch"/>
+     </Grid>
+     <StackPanel Orientation="Horizontal" Spacing="10">
+      <Button x:Name="PairBtn" Click="Pair"/>
+      <Button x:Name="PenSettingsBtn" Click="PenSettings"/>
+     </StackPanel>
+    </StackPanel>
+   </Border>
+   <Border Style="{StaticResource Card}">
+    <StackPanel Spacing="10">
+     <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+      <TextBlock x:Name="EdgeSection" Style="{StaticResource Section}" VerticalAlignment="Center"/>
+      <TextBlock x:Name="EdgeStatus" Grid.Column="1" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" VerticalAlignment="Center"/>
+     </Grid>
+     <TextBlock x:Name="EdgeHint" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap"/>
+     <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+      <ToggleSwitch x:Name="EdgeEnabledSwitch" MinWidth="0" VerticalAlignment="Center"/>
+      <Button x:Name="EdgeConfigBtn" Grid.Column="1" VerticalAlignment="Center" Click="EditEdgeGestures"/>
+     </Grid>
+     <StackPanel x:Name="EdgeQuickPanel" Spacing="6" Visibility="Collapsed">
+      <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+       <CheckBox x:Name="EdgeLeftCheck"/>
+       <CheckBox x:Name="EdgeRightCheck" Grid.Column="1"/>
+      </Grid>
+      <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+       <CheckBox x:Name="EdgeTopCheck"/>
+       <CheckBox x:Name="EdgeBackCheck" Grid.Column="1"/>
+      </Grid>
+      <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+       <CheckBox x:Name="EdgeFsPauseCheck"/>
+       <CheckBox x:Name="EdgePenPauseCheck" Grid.Column="1"/>
+      </Grid>
+     </StackPanel>
+    </StackPanel>
+   </Border>
+   <Border Style="{StaticResource Card}">
+    <StackPanel Spacing="10">
+     <TextBlock x:Name="KeyboardSection" Style="{StaticResource Section}"/>
+     <Grid x:Name="Backlight"/>
+     <StackPanel Orientation="Horizontal" Spacing="8">
+      <Button x:Name="DimBtn" Click="Dim"/>
+      <Button x:Name="BrightenBtn" Click="Brighten"/>
+      <Button x:Name="PostureBtn" Click="TogglePosture"/>
+      <Button x:Name="RepairBtn" Click="Repair"/>
+     </StackPanel>
+     <Grid x:Name="Posture"/>
+     <ToggleSwitch x:Name="TouchpadSmooth"/>
+    </StackPanel>
+   </Border>
+   <Border Style="{StaticResource Card}">
+    <StackPanel Spacing="10">
+     <TextBlock x:Name="OglSection" Style="{StaticResource Section}"/>
+     <Grid x:Name="OglEngine"/>
+    </StackPanel>
+   </Border>
+   <Border Style="{StaticResource Card}">
+    <StackPanel Spacing="10">
+     <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+      <TextBlock x:Name="ShortcutSection" Style="{StaticResource Section}" VerticalAlignment="Center"/>
+      <TextBlock x:Name="ShortcutStatus" Grid.Column="1" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" VerticalAlignment="Center"/>
+     </Grid>
+     <ToggleSwitch x:Name="ShortcutEnabled"/>
+     <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+      <TextBlock x:Name="VolDownLabel" VerticalAlignment="Center"/>
+      <Button x:Name="VolDownBtn" Grid.Column="1" MinWidth="148" Click="EditVolDown"/>
+     </Grid>
+     <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+      <TextBlock x:Name="VolUpLabel" VerticalAlignment="Center"/>
+      <Button x:Name="VolUpBtn" Grid.Column="1" MinWidth="148" Click="EditVolUp"/>
+     </Grid>
+    </StackPanel>
+   </Border>
+   </StackPanel>
+  </Grid>
+ </ScrollView>
+</Page>

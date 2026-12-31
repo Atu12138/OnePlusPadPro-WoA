@@ -1,0 +1,39 @@
+# Build outputs & binaries
+dist/
+build/
+Build/
+out/
+*.sys
+*.cat
+*.dll
+*.exe
+*.pdb
+*.obj
+*.o
+*.img
+*.fd
+*.zip
+*.wim
+*.swm
+*.mbn
+*.fw
+*.bin
+*.tlv
+
+# Private keys / signing materials (never commit!)
+*.pfx
+*.p12
+*.pvk
+*.key
+*.pem
+
+# Local dumps, references, virtualenvs, OS files
+device_dump/
+refs/
+uefi-src/
+.venv/
+__pycache__/
+*.pyc
+*.log
+.DS_Store
+Thumbs.db

@@ -1,0 +1,38 @@
+## @file
+#  CaihongMacOsPrepDxe.inf - Deferred OPD2404 (SM8650) macOS 27 FULL_ADSP
+#  bring-up + ADSP/display proxy rail votes. Installs CAIHONG_MACOS_PREP_PROTOCOL
+#  at DXE entry without touching any hardware.
+#
+#  SPDX-License-Identifier: MIT
+##
+
+[Defines]
+  INF_VERSION                    = 0x0001001A
+  BASE_NAME                      = CaihongMacOsPrepDxe
+  FILE_GUID                      = 4C6A9E21-8650-4B18-9F12-43484D414304
+  MODULE_TYPE                    = DXE_DRIVER
+  VERSION_STRING                 = 1.0
+  ENTRY_POINT                    = CaihongMacOsPrepDxeEntry
+
+[Sources]
+  CaihongMacOsPrepDxe.c
+
+[Packages]
+  MdePkg/MdePkg.dec
+
+[LibraryClasses]
+  BaseLib
+  BaseMemoryLib
+  CacheMaintenanceLib
+  DebugLib
+  IoLib
+  MemoryAllocationLib
+  UefiBootServicesTableLib
+  UefiDriverEntryPoint
+
+[Protocols]
+  gEfiSimpleFileSystemProtocolGuid ## CONSUMES
+  gEfiPartitionInfoProtocolGuid ## SOMETIMES_CONSUMES
+
+[Depex]
+  TRUE
