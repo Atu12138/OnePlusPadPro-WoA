@@ -38,7 +38,7 @@
 
 - **ColorOS (Android 16)**：保留在当前槽位 `boot_a`（默认开机直接进 ColorOS）。
 - **macOS (UniXNU)**：保持您原有的启动方式（`boot_b` 或 UniXNU 引导方式），**不修改** `unixnu-boot` / `unixnu-root` / `unixnu-data`。
-- **Windows 11 ARM64 (`SharkyWoA-caihong`)**：
+- **Windows 11 ARM64 (`OnePlusPadPro-WoA`)**：
   - **Bring-up 阶段（当前推荐）**：电脑连接 USB 2.0 线，执行 `fastboot boot dist/UEFI-caihong-test.img`（纯内存运行，不写任何分区，且带 Gunyah 900s 硬件看门狗兜底），进入 **Sharky Boot Menu** 后音量键选择 Windows 启动。
   - **稳定日用阶段**：后续也可选择将 `UEFI-caihong.img` 刷入空闲引导方式或通过 Android Root App 临时切换；且 Sharky Boot Menu 本身已内置 `ColorOS` 切槽/重启项与 `Fastboot` 项，不会锁死三系统。
 

@@ -3,7 +3,7 @@
 Zero-external-dependency Windows 11 ARM64 tray control center and background UX daemon for the
 OnePlus Pad Pro (`OPD2404` / `caihong` / SM8650 / Adreno 750).
 
-**Current version: `v3.7.5.0 SE` (Complete Removal of Legacy Left-Edge Swipe Trigger Window — 3×4 Quick Overlay & Pencil Customizer 100% Intact) — ROG Armoury Crate SE (奥创中心 SE) flagship touch-first dark UI**
+**Current version: `v3.7.6.0` — Caihong Control Center (平板控制面板) touch-first dark UI**
 with a floating 3×4 Quick Command Center overlay, a 4-page full Armoury dashboard with live GDI+
 arc gauges, and a click-through 1 Hz Real-Time Monitor HUD.
 

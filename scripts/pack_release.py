@@ -1399,6 +1399,10 @@ def build_pack(out_path: Path, list_only: bool = False) -> int:
         ("MANIFEST.json", manifest_bytes, 0o644),
         ("cert/wincaihong_test.cer", DIST_CERT, 0o644),
     ]
+    for lic_name in ("LICENSE", "THIRD_PARTY_NOTICES.md"):
+        lic_path = ROOT / lic_name
+        if lic_path.is_file():
+            payloads.append((lic_name, lic_path, 0o644))
     for d in drivers:
         for f in d["files"]:
             payloads.append((f["arcname"], f["src"], 0o644))

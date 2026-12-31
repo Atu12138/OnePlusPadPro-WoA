@@ -925,13 +925,11 @@ namespace CaihongControlCenter
         public const string IdSystem = "system";
         public const string IdTaskbar = "taskbar";
         public const string IdAutoBright = "autobright";
-        public const string IdColorOs = "coloros";
-        public const string IdMacOs = "macos";
 
         public static readonly string[] Ids = new string[]
         {
             "perf", "hz", "fastcharge", "hud", "night", "eq", "bt", "swaplr",
-            "rotate", "ebank", "battprotect", "system", "taskbar", "autobright", "coloros", "macos"
+            "rotate", "ebank", "battprotect", "system", "taskbar", "autobright"
         };
 
         // Default 12-slot 3x4 layout: slot 9 = 'ebank' so E-Bank Mode is 1-tap visible.
@@ -954,11 +952,9 @@ namespace CaihongControlCenter
             "\u81ea\u52a8\u65cb\u8f6c",             // rotate     自动旋转
             "\u7f51\u94f6\u529e\u516c",             // ebank      网银办公
             "80% \u4fdd\u62a4",                     // battprotect 80% 保护
-            "\u4e09\u7cfb\u7edf",                   // system     三系统
+            "\u7cfb\u7edf\u7535\u6e90",             // system     系统电源
             "\u5e73\u677f\u4efb\u52a1\u680f",       // taskbar    平板任务栏
-            "\u81ea\u52a8\u4eae\u5ea6",             // autobright 自动亮度
-            "\u56de ColorOS",                       // coloros    回 ColorOS
-            "\u5207 macOS"                          // macos      切 macOS
+            "\u81ea\u52a8\u4eae\u5ea6"              // autobright 自动亮度
         };
 
         private static readonly ArmouryGlyph[] Glyphs = new ArmouryGlyph[]
@@ -974,11 +970,9 @@ namespace CaihongControlCenter
             ArmouryGlyph.Rotate,
             ArmouryGlyph.Shield,
             ArmouryGlyph.Battery,
-            ArmouryGlyph.System,
+            ArmouryGlyph.Power,
             ArmouryGlyph.Taskbar,
-            ArmouryGlyph.Sun,
-            ArmouryGlyph.System,
-            ArmouryGlyph.System
+            ArmouryGlyph.Sun
         };
 
         public static string DefaultCsv
@@ -6560,7 +6554,6 @@ exit 0
         private ToolStripMenuItem miMonitorOff;
         private ToolStripMenuItem miSleep;
         private ToolStripMenuItem miReboot;
-        private ToolStripMenuItem miBootMenu;
         private ToolStripMenuItem miExportStatus;
         private ToolStripMenuItem miExit;
 
@@ -9990,111 +9983,6 @@ exit 0
             }
         }
 
-        // v3.7.6.0 SE: zero-GPT hardware SDAM2 direct reboot (with Sharky Boot Menu fallback)
-        public void ConfirmSwitchToAndroid()
-        {
-            string msg = "\u5c06\u4ee5\u96f6 GPT \u5199\u5165\u7684\u786c\u4ef6 SDAM2 \u76f4\u542f\u91cd\u542f\uff0c\u4e00\u952e\u5207\u6362\u5230 ColorOS\uff1a\n\n"
-                + "\u00b7 \u5355\u69fd 3 \u5408 1 UEFI \u76f4\u63a5\u8df3\u8f6c\uff0c\u4e0d\u4fee\u6539\u4efb\u4f55 GPT \u5206\u533a\n"
-                + "\u00b7 \u82e5 CaihongBootSwitch \u4e0d\u53ef\u7528\u6216\u5931\u8d25\uff0c\u5c06\u81ea\u52a8\u56de\u9000\u91cd\u542f\u8fdb\u5165 Sharky Boot Menu \u624b\u52a8\u9009\u62e9 ColorOS\n\n"
-                + "\u786e\u5b9a\u7acb\u5373\u91cd\u542f\u5207\u6362\u5417\uff1f";
-            DialogResult res = ShowConfirmDialog(msg, "\u91cd\u542f\u5207\u6362 ColorOS");
-            if (res != DialogResult.Yes) return;
-            SwitchOsSafely(CaihongBootSwitch.ArgToAndroid, "ColorOS");
-        }
-
-        // v3.7.6.0 SE: zero-GPT hardware SDAM2 direct reboot (with Sharky Boot Menu fallback)
-        public void ConfirmSwitchToMacOS()
-        {
-            string msg = "\u5c06\u4ee5\u96f6 GPT \u5199\u5165\u7684\u786c\u4ef6 SDAM2 \u76f4\u542f\u91cd\u542f\uff0c\u4e00\u952e\u5207\u6362\u5230 macOS\uff1a\n\n"
-                + "\u00b7 \u5355\u69fd 3 \u5408 1 UEFI \u76f4\u63a5\u8df3\u8f6c\uff0c\u4e0d\u4fee\u6539\u4efb\u4f55 GPT \u5206\u533a\uff08\u65e0\u9700 boot_b \u955c\u50cf\uff09\n"
-                + "\u00b7 \u82e5 CaihongBootSwitch \u4e0d\u53ef\u7528\u6216\u5931\u8d25\uff0c\u5c06\u81ea\u52a8\u56de\u9000\u91cd\u542f\u8fdb\u5165 Sharky Boot Menu \u624b\u52a8\u9009\u62e9 macOS\n\n"
-                + "\u786e\u5b9a\u7acb\u5373\u91cd\u542f\u5207\u6362\u5417\uff1f";
-            DialogResult res = ShowConfirmDialog(msg, "\u91cd\u542f\u5207\u6362 macOS");
-            if (res != DialogResult.Yes) return;
-            SwitchOsSafely(CaihongBootSwitch.ArgToMacos, "macOS");
-        }
-
-        // v3.7.6.0 SE: tries CaihongBootSwitch.exe (--to-android / --to-macos) first;
-        // missing exe or non-zero exit cleanly falls back to Sharky Boot Menu reboot.
-        private void SwitchOsSafely(string bootSwitchArg, string targetLabel)
-        {
-            if (CaihongBootSwitch.HasExe())
-            {
-                int rc = RunBootSwitch(bootSwitchArg);
-                if (rc == 0) return;
-                AppLog.Write("SwitchOsSafely: CaihongBootSwitch " + bootSwitchArg + " returned " + rc + " -> fallback Sharky Boot Menu (" + targetLabel + ")");
-                if (config.ShowNotifications)
-                {
-                    Notify("\u5f15\u5bfc\u5207\u6362", "\u76f4\u542f\u5de5\u5177\u4e0d\u53ef\u7528\uff0c\u5df2\u56de\u9000 Sharky Boot Menu\uff08" + targetLabel + "\uff09", ToolTipIcon.Warning);
-                }
-            }
-            else
-            {
-                AppLog.Write("SwitchOsSafely: CaihongBootSwitch.exe missing -> fallback Sharky Boot Menu (" + targetLabel + ")");
-            }
-            RebootToSharkyBootMenu(targetLabel);
-        }
-
-        // Elevated / hidden window launch; returns 0 when the direct reboot was accepted,
-        // non-zero / -1 when the caller must fall back to Sharky Boot Menu.
-        private int RunBootSwitch(string arg)
-        {
-            try
-            {
-                SaveConfigNow();
-                string restoreErr;
-                GammaManager.ApplyKelvin(6500, out restoreErr);
-                System.Diagnostics.ProcessStartInfo psi = new System.Diagnostics.ProcessStartInfo(CaihongBootSwitch.ExePath, arg);
-                psi.UseShellExecute = false;
-                psi.CreateNoWindow = true;
-                psi.WindowStyle = System.Diagnostics.ProcessWindowStyle.Hidden;
-                psi.RedirectStandardOutput = true;
-                psi.RedirectStandardError = true;
-                psi.WorkingDirectory = Path.GetDirectoryName(CaihongBootSwitch.ExePath);
-                try
-                {
-                    using (System.Diagnostics.Process p = System.Diagnostics.Process.Start(psi))
-                    {
-                        if (p == null)
-                        {
-                            AppLog.Write("CaihongBootSwitch " + arg + " failed to start (null process)");
-                            return -1;
-                        }
-                        string stdout = p.StandardOutput.ReadToEnd();
-                        string stderr = p.StandardError.ReadToEnd();
-                        if (!p.WaitForExit(15000))
-                        {
-                            AppLog.Write("CaihongBootSwitch " + arg + " still running after 15000ms (assuming zero-GPT SDAM2 reboot triggered)");
-                            return 0;
-                        }
-                        int rc = p.ExitCode;
-                        AppLog.Write("CaihongBootSwitch " + arg + " exit=" + rc + (stdout.Length > 0 ? " stdout=" + stdout.Trim() : "") + (stderr.Length > 0 ? " stderr=" + stderr.Trim() : ""));
-                        return rc;
-                    }
-                }
-                catch (System.ComponentModel.Win32Exception wex)
-                {
-                    if (wex.NativeErrorCode == 740)
-                    {
-                        System.Diagnostics.ProcessStartInfo epi = new System.Diagnostics.ProcessStartInfo(CaihongBootSwitch.ExePath, arg);
-                        epi.UseShellExecute = true;
-                        epi.Verb = "runas";
-                        epi.WindowStyle = System.Diagnostics.ProcessWindowStyle.Hidden;
-                        System.Diagnostics.Process.Start(epi);
-                        AppLog.Write("CaihongBootSwitch " + arg + " relaunched elevated (runas, hidden)");
-                        return 0;
-                    }
-                    AppLog.Write("CaihongBootSwitch " + arg + " Win32Exception: " + wex.Message);
-                    return -1;
-                }
-            }
-            catch (Exception ex)
-            {
-                AppLog.Write("CaihongBootSwitch " + arg + " error: " + ex.Message);
-                return -1;
-            }
-        }
-
         // ---------------------------------------------------------------- config / tick / tray summary
 
         private void SaveConfigNow()
@@ -10690,10 +10578,6 @@ exit 0
             miReboot.Click += delegate { ConfirmReboot(); };
             menu.Items.Add(miReboot);
 
-            miBootMenu = new ToolStripMenuItem("\u91cd\u542f\u8fdb\u5f15\u5bfc (\u5b89\u5353/macOS)\u2026");
-            miBootMenu.Click += delegate { ConfirmBootMenu(); };
-            menu.Items.Add(miBootMenu);
-
             miExportStatus = new ToolStripMenuItem("\u5bfc\u51fa\u7cfb\u7edf\u72b6\u6001\u62a5\u544a");
             miExportStatus.Click += delegate { ExportStatusReport(); };
             menu.Items.Add(miExportStatus);
@@ -10980,7 +10864,6 @@ exit 0
         private ModernButton btnMonitorOff;
         private ModernButton btnSleep;
         private ModernButton btnReboot;
-        private ModernButton btnBootMenu;
         private ToolTip tips;
 
         private bool syncing = false;
@@ -11322,13 +11205,6 @@ exit 0
             btnReboot.Size = new Size(Ui.S(193), Ui.S(32));
             btnReboot.Click += delegate { ctx.ConfirmReboot(); };
             c5.Controls.Add(btnReboot);
-
-            btnBootMenu = new ModernButton("\u91cd\u542f\u8fdb\u5f15\u5bfc (\u5b89\u5353 / macOS)\u2026", ModernButton.ButtonKind.Danger, Ui.Card);
-            btnBootMenu.Font = Ui.MakeFont(8.4f, false);
-            btnBootMenu.Location = new Point(Ui.S(14), Ui.S(118));
-            btnBootMenu.Size = new Size(Ui.S(396), Ui.S(32));
-            btnBootMenu.Click += delegate { ctx.ConfirmBootMenu(); };
-            c5.Controls.Add(btnBootMenu);
 
             scroll.AutoScrollMinSize = new Size(0, Ui.S(LogicalContentHeight));
             ResumeLayout(false);

@@ -3670,8 +3670,6 @@ namespace CaihongControlCenter
             else if (id == "system") ShowSystemMenu(anchor);
             else if (id == "taskbar") ctx.SetAutoCollapseTaskbar(!ctx.Config.AutoCollapseTaskbarInTabletMode);
             else if (id == "autobright") ctx.SetAutoBrightnessEnabled(!ctx.Config.AutoBrightnessEnabled);
-            else if (id == "coloros") ctx.ConfirmSwitchToAndroid();
-            else if (id == "macos") ctx.ConfirmSwitchToMacOS();
             RefreshLive();
         }
 
@@ -3699,19 +3697,6 @@ namespace CaihongControlCenter
                 ToolStripMenuItem miExport = new ToolStripMenuItem("\u5bfc\u51fa\u72b6\u6001\u62a5\u544a");
                 miExport.Click += delegate { HideOverlay(); if (ctx != null) ctx.ExportStatusReport(); };
                 tileMenu.Items.Add(miExport);
-
-                // v3.2.0.0 SE Option B: one-click triple-boot switcher entries
-                ToolStripMenuItem miColorOs = new ToolStripMenuItem("\u4e00\u952e\u91cd\u542f\u56de ColorOS");
-                miColorOs.Click += delegate { if (ctx != null) ctx.ConfirmSwitchToAndroid(); };
-                tileMenu.Items.Add(miColorOs);
-
-                ToolStripMenuItem miMacOs = new ToolStripMenuItem("\u4e00\u952e\u91cd\u542f\u5207 macOS");
-                miMacOs.Click += delegate { if (ctx != null) ctx.ConfirmSwitchToMacOS(); };
-                tileMenu.Items.Add(miMacOs);
-
-                ToolStripMenuItem miUefi = new ToolStripMenuItem("\u91cd\u542f\u8fdb UEFI \u5207\u6362\u7cfb\u7edf (ColorOS / macOS / WoA)");
-                miUefi.Click += delegate { if (ctx != null) ctx.ConfirmBootMenu(); };
-                tileMenu.Items.Add(miUefi);
 
                 ToolStripMenuItem miReboot = new ToolStripMenuItem("\u6e05\u7406\u5e76\u91cd\u542f");
                 miReboot.Click += delegate { if (ctx != null) ctx.ConfirmReboot(); };
@@ -4066,16 +4051,6 @@ namespace CaihongControlCenter
                 bool autoBright = cfg.AutoBrightnessEnabled;
                 valueText = autoBright ? "\u5df2\u5f00\u542f" : "\u5df2\u5173\u95ed";
                 active = autoBright;
-            }
-            else if (id == "coloros")
-            {
-                valueText = "\u4e00\u952e\u91cd\u542f";
-                active = false;
-            }
-            else if (id == "macos")
-            {
-                valueText = "\u4e00\u952e\u91cd\u542f";
-                active = false;
             }
             tile.ValueText = valueText;
             tile.Active = active;
@@ -4954,8 +4929,8 @@ namespace CaihongControlCenter
         private ArmouryCardPanel ebankCard;
         private ArmouryPillButton btnEBankOverview;
         private Label lblEBankOverview;
-        private ArmouryPillButton btnQuickToColorOs;
-        private ArmouryPillButton btnQuickToMacOs;
+        private ArmouryPillButton btnQuickCleanReboot;
+        private ArmouryPillButton btnQuickExportStatus;
 
         // Page 1: Performance & Power
         private ArmourySegmentCard[] segPerf = new ArmourySegmentCard[3];
@@ -5014,8 +4989,7 @@ namespace CaihongControlCenter
         private Label lblTaskbarStatus;
         private Label lblTaskbarHint;
         private Label lblBootInfo;
-        private ArmouryPillButton btnToColorOs;
-        private ArmouryPillButton btnToMacOs;
+        private ArmouryPillButton btnPowerOpenQuick;
         private ArmouryPillButton btnUefiBoot;
         private ArmouryPillButton btnCleanReboot;
         private Label lblBootNote;
@@ -5594,19 +5568,18 @@ namespace CaihongControlCenter
                 "\u672c\u6b21\u63d2\u7535\u5145\u81f3 100%\uff0c\u62d4\u7ebf\u540e\u81ea\u52a8\u6062\u590d 80% \u65c1\u8def\u4fdd\u62a4",
                 16, 93, 460, 17, 7.0f, ArmouryTheme.TextSub, false, false);
 
-            // Right: \u4e09\u7cfb\u7edf\u4e00\u952e\u5207\u6362 \u2014 100% identical twin buttons
-            // (same PillKind.Normal / ArmouryGlyph.System / 222x44 / 9.0f / same border & chamfer)
-            ArmouryCardPanel quickSwitchCard = AddCard(p,
-                "\u4e09\u7cfb\u7edf\u4e00\u952e\u5207\u6362",
-                "\u65e0\u635f\u5207\u6362\uff0c\u4e0d\u6539\u52a8\u4efb\u4f55\u7cfb\u7edf\u5206\u533a\u6570\u636e",
+            // Right: 系统电源与诊断快捷操作（不提供跨系统一键切换）
+            ArmouryCardPanel quickPowerCard = AddCard(p,
+                "\u7cfb\u7edf\u7535\u6e90\u4e0e\u8bca\u65ad",
+                "\u5e38\u89c4 Windows \u91cd\u542f\u4e0e\u72b6\u6001\u62a5\u544a\u5bfc\u51fa",
                 540, 310, 492, 114, ArmouryTheme.CrimsonBright, true);
-            btnQuickToColorOs = AddPill(quickSwitchCard, "\u4e00\u952e\u56de ColorOS", ArmouryGlyph.System, ArmouryPillButton.PillKind.Normal, 9.0f, 16, 54, 222, 44, false, delegate
+            btnQuickCleanReboot = AddPill(quickPowerCard, "\u6e05\u7406\u5e76\u91cd\u542f", ArmouryGlyph.Power, ArmouryPillButton.PillKind.Normal, 9.0f, 16, 54, 222, 44, false, delegate
             {
-                if (ctx != null) ctx.ConfirmSwitchToAndroid();
+                if (ctx != null) ctx.ConfirmReboot();
             });
-            btnQuickToMacOs = AddPill(quickSwitchCard, "\u4e00\u952e\u5207 macOS", ArmouryGlyph.System, ArmouryPillButton.PillKind.Normal, 9.0f, 254, 54, 222, 44, false, delegate
+            btnQuickExportStatus = AddPill(quickPowerCard, "\u5bfc\u51fa\u72b6\u6001\u62a5\u544a", ArmouryGlyph.Export, ArmouryPillButton.PillKind.Normal, 9.0f, 254, 54, 222, 44, false, delegate
             {
-                if (ctx != null) ctx.ConfirmSwitchToMacOS();
+                if (ctx != null) ctx.ExportStatusReport();
             });
 
             // Band 4 (y=434, h=160): \u5feb\u6377\u5f00\u5173 section label + 2x4 ArmouryQuickToggle (240x58, gap 14x12)
@@ -6036,26 +6009,20 @@ namespace CaihongControlCenter
             lblTaskbarStatus = AddLabel(smartCard, "", 16, 154, 460, 24, 7.2f, ArmouryTheme.TextMain, false, false);
             lblTaskbarHint = AddLabel(smartCard, "\u5f00\u542f\u540e\uff1a\u672a\u5438\u9644 Pogo \u952e\u76d8\u7684\u5e73\u677f\u6a21\u5f0f\u81ea\u52a8\u542f\u7528\u4efb\u52a1\u680f\u81ea\u52a8\u9690\u85cf\u4e0e\u7d27\u51d1\u7ec6\u6761\uff1b\u5438\u9644 Pogo \u952e\u76d8\u540e\u81ea\u52a8\u6062\u590d\u684c\u9762\u5b8c\u6574\u4efb\u52a1\u680f\u3002", 16, 182, 460, 70, 7.1f, ArmouryTheme.TextSub, false, true);
 
-            // Right Top: \u4e09\u7cfb\u7edf\u5207\u6362\u4e0e\u7535\u6e90 (100% identical twin buttons + matching secondary twins)
-            ArmouryCardPanel bootCard = AddCard(p, "\u4e09\u7cfb\u7edf\u5207\u6362\u4e0e\u7535\u6e90", "\u4e09\u7cfb\u7edf\u4e00\u952e\u5207\u6362 \u00b7 \u4e0d\u6539\u52a8\u4efb\u4f55\u7cfb\u7edf\u5206\u533a\u6570\u636e", 540, 16, 492, 356, ArmouryTheme.CrimsonBright, true);
-            lblBootInfo = AddLabel(bootCard, "\u96f6 GPT \u5199\u5165\u7684\u786c\u4ef6 SDAM2 \u76f4\u542f\u4e00\u952e\u5207\u6362\uff1aColorOS / macOS \u5747\u4e0d\u4fee\u6539\u4efb\u4f55\u7cfb\u7edf\u5206\u533a\uff1b\u76f4\u542f\u5de5\u5177\u4e0d\u53ef\u7528\u65f6\u81ea\u52a8\u56de\u9000 Sharky Boot Menu\u3002", 16, 52, 460, 44, 7.2f, ArmouryTheme.TextSub, false, true);
-            btnToColorOs = AddPill(bootCard, "\u4e00\u952e\u56de ColorOS", ArmouryGlyph.System, ArmouryPillButton.PillKind.Normal, 9.0f, 16, 112, 222, 46, false, delegate
-            {
-                if (ctx != null) ctx.ConfirmSwitchToAndroid();
-            });
-            btnToMacOs = AddPill(bootCard, "\u4e00\u952e\u5207 macOS", ArmouryGlyph.System, ArmouryPillButton.PillKind.Normal, 9.0f, 254, 112, 222, 46, false, delegate
-            {
-                if (ctx != null) ctx.ConfirmSwitchToMacOS();
-            });
-            btnUefiBoot = AddPill(bootCard, "\u8fdb\u5165 UEFI \u83dc\u5355", ArmouryGlyph.System, ArmouryPillButton.PillKind.Normal, 9.0f, 16, 176, 222, 46, false, delegate
-            {
-                if (ctx != null) ctx.ConfirmBootMenu();
-            });
-            btnCleanReboot = AddPill(bootCard, "\u6e05\u7406\u5e76\u91cd\u542f", ArmouryGlyph.Power, ArmouryPillButton.PillKind.Normal, 9.0f, 254, 176, 222, 46, false, delegate
+            // Right Top: 电源与重启控制（不内置跨系统一键切换）
+            ArmouryCardPanel bootCard = AddCard(p, "\u7535\u6e90\u4e0e\u91cd\u542f", "\u5e38\u89c4 Windows \u91cd\u542f\u4e0e\u5feb\u6377\u6d6e\u5c42\u5165\u53e3", 540, 16, 492, 356, ArmouryTheme.CrimsonBright, true);
+            lblBootInfo = AddLabel(bootCard, "\u516c\u5f00\u7248\u63a7\u5236\u9762\u677f\u4e0d\u5185\u7f6e\u8de8\u7cfb\u7edf\u4e00\u952e\u5207\u6362\u529f\u80fd\uff0c\u4ec5\u63d0\u4f9b\u5e38\u89c4\u91cd\u542f\u4e0e\u5e73\u677f\u786c\u4ef6\u7ba1\u7406\u3002", 16, 52, 460, 44, 7.2f, ArmouryTheme.TextSub, false, true);
+            btnCleanReboot = AddPill(bootCard, "\u6e05\u7406\u5e76\u91cd\u542f", ArmouryGlyph.Power, ArmouryPillButton.PillKind.Normal, 9.0f, 16, 112, 222, 46, false, delegate
             {
                 if (ctx != null) ctx.ConfirmReboot();
             });
-            lblBootNote = AddLabel(bootCard, "\u63d0\u793a\uff1a\u5207\u6362\u540e\u81ea\u52a8\u91cd\u542f\u8fdb\u5165\u5bf9\u5e94\u7cfb\u7edf\uff1b\u82e5\u9700\u4e34\u65f6\u9009\u62e9\u542f\u52a8\u9879\uff0c\u53ef\u8fdb\u5165 UEFI \u83dc\u5355\u3002", 16, 242, 460, 56, 7.2f, ArmouryTheme.TextSub, false, true);
+            btnPowerOpenQuick = AddPill(bootCard, "\u5feb\u6377\u63a7\u5236\u6d6e\u5c42", ArmouryGlyph.Grid, ArmouryPillButton.PillKind.Normal, 9.0f, 254, 112, 222, 46, false, delegate
+            {
+                Hide();
+                if (ctx != null) ctx.ShowQuickCommandCenter();
+            });
+            btnUefiBoot = btnPowerOpenQuick;
+            lblBootNote = AddLabel(bootCard, "\u63d0\u793a\uff1a\u5982\u5df2\u90e8\u7f72\u591a\u7cfb\u7edf\u5f15\u5bfc\u83dc\u5355\uff0c\u8bf7\u5728\u5e38\u89c4\u91cd\u542f\u540e\u4e8e\u5f00\u673a\u5f15\u5bfc\u754c\u9762\u624b\u52a8\u9009\u62e9\u7cfb\u7edf\u3002", 16, 182, 460, 56, 7.2f, ArmouryTheme.TextSub, false, true);
 
             // Right Bottom: \u8bca\u65ad\u4e0e\u914d\u7f6e
             ArmouryCardPanel diagCard = AddCard(p, "\u8bca\u65ad\u4e0e\u914d\u7f6e", "\u7cfb\u7edf\u72b6\u6001\u62a5\u544a \u00b7 \u8fd0\u884c\u6458\u8981 \u00b7 \u5feb\u6377\u63a7\u5236\u6d6e\u5c42\u4e0e\u914d\u7f6e\u4fdd\u5b58", 540, 388, 492, 268, ArmouryTheme.CrimsonBright, true);

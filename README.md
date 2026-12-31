@@ -2,8 +2,11 @@
 
 一加平板 Pro（国行 `OPD2404` / `OP5D77L1` / `caihong`，高通骁龙 8 Gen 3 `SM8650`）的 Windows 11 ARM64 社区移植项目。
 
+> [!CAUTION]
+> **分发声明（承继上游 SharkyWoA-sheng 要求）：请勿将本项目及其发布文件发布或转载至酷安，严禁使用任何中国的网盘进行分发。**
+
 > [!IMPORTANT]
-> **非官方社区移植声明**：本项目为面向一加平板 Pro（`OPD2404`）的独立社区移植版本，**并非 SharkyWoA 官方仓库**，与上游作者无官方隶属关系。核心 Windows 驱动、UEFI 框架与硬件资料主要移植/参考自 **[SharkyWoA-sheng](https://github.com/SharkyWoA/SharkyWoA-sheng)**、**[UniXNU-caihong](https://github.com/breezeczz/UniXNU-caihong)** 与 **[Project-Silicium/Mu-Silicium](https://github.com/Project-Silicium/Mu-Silicium)**，项目严格遵循上游 **`AGPL-3.0-or-later`** 开源协议。
+> **非官方社区移植声明**：本项目为面向一加平板 Pro（`OPD2404`）的独立社区移植版本，**并非 SharkyWoA 官方仓库**，与上游作者无官方隶属关系。核心 Windows 驱动、UEFI 框架与硬件资料主要移植/参考自 **[SharkyWoA-sheng](https://github.com/SharkyWoA/SharkyWoA-sheng)**、**[UniXNU-caihong](https://github.com/breezeczz/UniXNU-caihong)** 与 **[Project-Silicium/Mu-Silicium](https://github.com/Project-Silicium/Mu-Silicium)**，项目严格遵循上游 **`AGPL-3.0-or-later`** 开源协议；第三方版权与许可细则详见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
 
 ---
 
@@ -51,7 +54,7 @@
 
 ## 三、平板控制面板（Caihong Control Center）
 
-配套的轻量 C# WinForms 托盘工具（`tools/CaihongControlCenter/`），用于集中调节性能档位、查看实时功耗与温度、控制旁路充电、调节 CIE `L*` 亮度与色温、以及触发多系统重启切换；同时提供一个可选的网银兼容开关（配合 `QcomUsb` 与 `OptimizeBankEBank.ps1` 配置 Edge IE 模式，便于在拓展坞下使用农行/工行/邮储等实体 U 盾）。
+配套的轻量 C# WinForms 托盘工具（`tools/CaihongControlCenter/`），专注于 Windows 端日常硬件管理：调节性能档位、查看实时功耗与温度、控制旁路充电、调节 CIE `L*` 亮度与色温、管理蓝牙触控板桥接及状态报告导出（出于公开版安全考虑，已移除控制面板内的跨系统一键切换按钮）；同时提供一个可选的网银兼容开关（配合 `QcomUsb` 与 `OptimizeBankEBank.ps1` 配置 Edge IE 模式，便于在拓展坞下使用农行/工行/邮储等实体 U 盾）。
 
 ### 主面板示例图
 ![Caihong Control Center 主面板示例图](docs/images/control-center-dashboard.png)
@@ -83,17 +86,20 @@
 
 ---
 
-## 五、已知限制与待完善项
+## 五、已知限制与说明
 
 - **无指纹解锁**：一加平板 Pro 硬件本身未配备指纹传感器。
-- **电脑端全新装机脚本待补齐**：目前 Release 包已提供平板内一键更新脚本（`Update-OnTablet.bat` / `install_all.ps1`），但面向全新刷机的 PC/Mac 全自动分区安装与一键恢复安卓脚本尚在整理中。
+- **不提供电脑端全自动分区刷机脚本**：本项目仅提供平板内驱动更新脚本（`Update-OnTablet.bat` / `install_all.ps1`），全新部署请参考手动步骤文档 [docs/DEPLOY-GUIDE.md](docs/DEPLOY-GUIDE.md)。
 - **边缘场景覆盖**：USB-C DP Alt-Mode 外接显示器对不同型号拓展坞的兼容性、前后摄像头自动曝光/白平衡画质、以及整夜息屏待机的长期实测仍在持续完善。
 
 ---
 
-## 六、平板内更新与源码构建
+## 六、部署说明、平板更新与源码构建
 
-### 1. 使用 Release 离线包更新驱动
+### 1. 全新部署步骤
+请完整阅读 [docs/DEPLOY-GUIDE.md](docs/DEPLOY-GUIDE.md)（包含原厂 `boot_a` 与 LUN0 GPT 备份、`sda` 分区划分、DISM 释放 Win11 ARM64、`fastboot boot` 试启、单槽位 `boot_a` 打包以及回退纯安卓的方法）。
+
+### 2. 使用 Release 离线包更新驱动
 1. 从 **Releases** 下载 `OnePlusPadPro-WoA-DriverPack-latest.zip` 并解压到平板。
 2. 双击 **`Update-OnTablet.bat`**（自动提权运行 `install_all.ps1`，校验 SHA-256、导入测试证书、更新驱动并刷盘；`Adreno750` 默认仅预装不热重载，避免黑屏），完成后正常重启一次即可生效。
 3. 如需同时安装控制面板与日常优化脚本，可在管理员 PowerShell 中运行：
@@ -101,7 +107,7 @@
    powershell -ExecutionPolicy Bypass -File .\install_all.ps1 -WithDailyUx -InstallControlCenter
    ```
 
-### 2. macOS 交叉编译与校验
+### 3. macOS 交叉编译与校验
 ```bash
 python3 scripts/build_all_drivers.py --list
 python3 scripts/build_all_drivers.py --only QcomPower,QcomUsb,CaihongPogo
@@ -115,5 +121,6 @@ python3 scripts/pack_release.py && python3 scripts/test_pack_release.py
 
 ## 七、许可证与免责声明
 
-- **许可证**：沿用上游 **GNU Affero General Public License v3.0 或更高版本（`AGPL-3.0-or-later`）**，详见 [LICENSE](LICENSE)。
+- **许可证**：沿用上游 **GNU Affero General Public License v3.0 或更高版本（`AGPL-3.0-or-later`）**，详见 [LICENSE](LICENSE) 与 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
+- **分发限制**：承继上游 `SharkyWoA-sheng` 声明，**请勿将本项目及其发布文件发布或转载至酷安，严禁使用任何中国的网盘进行分发**。
 - **免责声明**：本仓库仅含源码、脚本与文档，不含任何微软 Windows ISO、私有签名密钥或原厂分区备份；刷机存在风险，请务必提前备份原始分区。
