@@ -919,7 +919,7 @@ namespace CaihongControlCenter
     internal static class OverlayTileCatalog
     {
         public const int SlotCount = 12;
-        public const int TileCount = 16;
+        public const int TileCount = 15;
         public const string IdPerf = "perf";
         public const string IdHz = "hz";
         public const string IdFastCharge = "fastcharge";
@@ -934,11 +934,12 @@ namespace CaihongControlCenter
         public const string IdSystem = "system";
         public const string IdTaskbar = "taskbar";
         public const string IdAutoBright = "autobright";
+        public const string IdScreenshot = "screenshot";
 
         public static readonly string[] Ids = new string[]
         {
             "perf", "hz", "fastcharge", "hud", "night", "eq", "bt", "swaplr",
-            "rotate", "ebank", "battprotect", "system", "taskbar", "autobright"
+            "rotate", "ebank", "battprotect", "system", "taskbar", "autobright", "screenshot"
         };
 
         // Default 12-slot 3x4 layout: slot 9 = 'ebank' so E-Bank Mode is 1-tap visible.
@@ -963,7 +964,8 @@ namespace CaihongControlCenter
             "80% \u4fdd\u62a4",                     // battprotect 80% 保护
             "\u7cfb\u7edf\u7535\u6e90",             // system     系统电源
             "\u5e73\u677f\u4efb\u52a1\u680f",       // taskbar    平板任务栏
-            "\u81ea\u52a8\u4eae\u5ea6"              // autobright 自动亮度
+            "\u81ea\u52a8\u4eae\u5ea6",             // autobright 自动亮度
+            "\u5feb\u901f\u622a\u56fe"              // screenshot 快速截图
         };
 
         private static readonly ArmouryGlyph[] Glyphs = new ArmouryGlyph[]
@@ -981,7 +983,8 @@ namespace CaihongControlCenter
             ArmouryGlyph.Battery,
             ArmouryGlyph.Power,
             ArmouryGlyph.Taskbar,
-            ArmouryGlyph.Sun
+            ArmouryGlyph.Sun,
+            ArmouryGlyph.Screenshot
         };
 
         public static string DefaultCsv
@@ -9893,6 +9896,17 @@ exit 0
             {
                 SendWinChordAsync(true, (byte)Native.VK_S, "Screenshot(Win+Shift+S)");
             }
+        }
+
+        // Trigger screenshot from the Quick Overlay after waiting briefly so DWM
+        // finishes hiding the overlay before Windows freezes the screen for capture.
+        public void TriggerOverlayScreenshot()
+        {
+            ThreadPool.QueueUserWorkItem(delegate
+            {
+                try { Thread.Sleep(240); } catch { }
+                TriggerBleScreenshot();
+            });
         }
 
         public void MonitorOff()

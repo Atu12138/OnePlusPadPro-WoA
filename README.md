@@ -56,11 +56,11 @@
 
 配套的轻量 C# WinForms 托盘工具（`tools/CaihongControlCenter/`），专注于 Windows 端日常硬件管理：调节性能档位、查看实时功耗与温度、控制旁路充电、调节 CIE `L*` 亮度与色温、管理蓝牙触控板桥接及状态报告导出（出于公开版安全考虑，已移除控制面板内的跨系统一键切换按钮）；同时提供一个可选的网银兼容开关（配合 `QcomUsb` 与 `OptimizeBankEBank.ps1` 配置 Edge IE 模式，便于在拓展坞下使用农行/工行/邮储等实体 U 盾）。
 
-### 主面板示例图
-![Caihong Control Center 主面板示例图](docs/images/control-center-dashboard.png)
+### 主面板实机截图
+![Caihong Control Center 主面板实机截图](docs/images/control-center-dashboard.png)
 
-### 3×4 快捷浮层与模块说明示例图
-![Caihong Control Center 3×4 快捷浮层示例图](docs/images/control-center-overlay.png)
+### 3×4 快捷浮层实机截图
+![Caihong Control Center 3×4 快捷浮层实机截图](docs/images/control-center-overlay.png)
 
 ---
 

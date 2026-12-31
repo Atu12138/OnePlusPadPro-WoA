@@ -236,7 +236,8 @@ namespace CaihongControlCenter
         Rotate,
         Layers,
         Taskbar,
-        Edit
+        Edit,
+        Screenshot
     }
 
     internal static class ArmouryTheme
@@ -1091,6 +1092,24 @@ namespace CaihongControlCenter
                     PointF p4 = new PointF(cx - m * 0.15f, cy + m * 0.33f);
                     g.DrawPolygon(pen, new PointF[] { p1, p2, p3, tip, p4 });
                     g.DrawLine(pen, cx + m * 0.26f, cy - m * 0.08f, cx + m * 0.08f, cy - m * 0.26f);
+                    return;
+                }
+                if (glyph == ArmouryGlyph.Screenshot)
+                {
+                    // Crisp 4-corner capture viewfinder + center lens dot
+                    float vr = m * 0.38f;
+                    float leg = m * 0.18f;
+                    // Top-left corner
+                    g.DrawLines(pen, new PointF[] { new PointF(cx - vr, cy - vr + leg), new PointF(cx - vr, cy - vr), new PointF(cx - vr + leg, cy - vr) });
+                    // Top-right corner
+                    g.DrawLines(pen, new PointF[] { new PointF(cx + vr - leg, cy - vr), new PointF(cx + vr, cy - vr), new PointF(cx + vr, cy - vr + leg) });
+                    // Bottom-left corner
+                    g.DrawLines(pen, new PointF[] { new PointF(cx - vr, cy + vr - leg), new PointF(cx - vr, cy + vr), new PointF(cx - vr + leg, cy + vr) });
+                    // Bottom-right corner
+                    g.DrawLines(pen, new PointF[] { new PointF(cx + vr - leg, cy + vr), new PointF(cx + vr, cy + vr), new PointF(cx + vr, cy + vr - leg) });
+                    // Center shutter circle
+                    float cr = m * 0.13f;
+                    g.DrawEllipse(pen, cx - cr, cy - cr, cr * 2f, cr * 2f);
                     return;
                 }
             }
@@ -3338,6 +3357,7 @@ namespace CaihongControlCenter
         private ArmouryTileButton[] tiles = new ArmouryTileButton[12];
         private ArmouryCardPanel bottomCard;
         private ArmouryPillButton btnMute;
+        private ArmouryPillButton btnScreenshot;
         private ArmouryPillButton btnScreenLock;
         private ArmouryPillButton btnDiag;
         private ArmouryPillButton btnFullConsole;
@@ -3503,8 +3523,15 @@ namespace CaihongControlCenter
             };
             bottomCard.Controls.Add(sliderVol);
 
-            // Row C: 3 crisp chamfered footer action pills
-            btnScreenLock = MakeFooterPill("\u606f\u5c4f\u9501\u5c4f", 10, 115);
+            // Row C: 4 crisp chamfered footer action pills (Screenshot / Lock / Export / Full Panel)
+            btnScreenshot = MakeFooterPill("\u622a\u56fe", 10, 86);
+            btnScreenshot.Glyph = ArmouryGlyph.Screenshot;
+            btnScreenshot.Click += delegate
+            {
+                HideOverlay();
+                if (ctx != null) ctx.TriggerOverlayScreenshot();
+            };
+            btnScreenLock = MakeFooterPill("\u606f\u5c4f\u9501\u5c4f", 102, 86);
             btnScreenLock.Click += delegate
             {
                 if (ctx != null)
@@ -3513,14 +3540,14 @@ namespace CaihongControlCenter
                     ctx.MonitorOff();
                 }
             };
-            btnDiag = MakeFooterPill("\u5bfc\u51fa\u8bca\u65ad", 133, 115);
+            btnDiag = MakeFooterPill("\u5bfc\u51fa\u8bca\u65ad", 194, 86);
             btnDiag.Glyph = ArmouryGlyph.Export;
             btnDiag.Click += delegate
             {
                 HideOverlay();
                 if (ctx != null) ctx.ExportStatusReport();
             };
-            btnFullConsole = MakeFooterPill("\u5b8c\u6574\u5965\u521b SE \u2197", 256, 116);
+            btnFullConsole = MakeFooterPill("\u5b8c\u6574\u9762\u677f \u2197", 286, 86);
             btnFullConsole.Kind = ArmouryPillButton.PillKind.Accent;
             btnFullConsole.Click += delegate { OpenFullDashboard(); };
         }
@@ -3727,6 +3754,12 @@ namespace CaihongControlCenter
             else if (id == "system") ShowSystemMenu(anchor);
             else if (id == "taskbar") ctx.SetAutoCollapseTaskbar(!ctx.Config.AutoCollapseTaskbarInTabletMode);
             else if (id == "autobright") ctx.SetAutoBrightnessEnabled(!ctx.Config.AutoBrightnessEnabled);
+            else if (id == "screenshot")
+            {
+                HideOverlay();
+                ctx.TriggerOverlayScreenshot();
+                return;
+            }
             RefreshLive();
         }
 
@@ -4108,6 +4141,11 @@ namespace CaihongControlCenter
                 bool autoBright = cfg.AutoBrightnessEnabled;
                 valueText = autoBright ? "\u5df2\u5f00\u542f" : "\u5df2\u5173\u95ed";
                 active = autoBright;
+            }
+            else if (id == "screenshot")
+            {
+                valueText = "\u533a\u57df / \u5b58\u684c\u9762";
+                active = false;
             }
             tile.ValueText = valueText;
             tile.Active = active;
