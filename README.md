@@ -3,7 +3,7 @@
 一加平板 Pro（国行 `OPD2404` / `OP5D77L1` / `caihong`，高通骁龙 8 Gen 3 `SM8650`）的 Windows 11 ARM64 社区移植项目。
 
 > [!CAUTION]
-> **分发声明（承继上游 SharkyWoA-sheng 要求）：请勿将本项目及其发布文件发布或转载至酷安，严禁使用任何中国的网盘进行分发。**
+> **分发声明：请勿将本项目及其发布文件发布或转载至酷安，严禁使用任何中国的网盘进行分发。**
 
 > [!IMPORTANT]
 > **非官方社区移植声明**：本项目为面向一加平板 Pro（`OPD2404`）的独立社区移植版本，**并非 SharkyWoA 官方仓库**，与上游作者无官方隶属关系。核心 Windows 驱动、UEFI 框架与硬件资料主要移植/参考自 **[SharkyWoA-sheng](https://github.com/SharkyWoA/SharkyWoA-sheng)**、**[UniXNU-caihong](https://github.com/breezeczz/UniXNU-caihong)** 与 **[Project-Silicium/Mu-Silicium](https://github.com/Project-Silicium/Mu-Silicium)**，项目严格遵循上游 **`AGPL-3.0-or-later`** 开源协议；第三方版权与许可细则详见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
@@ -122,5 +122,5 @@ python3 scripts/pack_release.py && python3 scripts/test_pack_release.py
 ## 七、许可证与免责声明
 
 - **许可证**：沿用上游 **GNU Affero General Public License v3.0 或更高版本（`AGPL-3.0-or-later`）**，详见 [LICENSE](LICENSE) 与 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
-- **分发限制**：承继上游 `SharkyWoA-sheng` 声明，**请勿将本项目及其发布文件发布或转载至酷安，严禁使用任何中国的网盘进行分发**。
+- **分发限制**：**请勿将本项目及其发布文件发布或转载至酷安，严禁使用任何中国的网盘进行分发**。
 - **免责声明**：本仓库仅含源码、脚本与文档，不含任何微软 Windows ISO、私有签名密钥或原厂分区备份；刷机存在风险，请务必提前备份原始分区。
