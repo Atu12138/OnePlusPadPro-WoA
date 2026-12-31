@@ -1543,16 +1543,26 @@ namespace CaihongControlCenter
         public const int HotkeyIdWinAltC = 0x534C;
         public const int HotkeyIdWinAltR = 0x534D;
         public const int HotkeyIdWinAltB = 0x534E;
+        public const int HotkeyIdBleVoice = 0x534F;
+        public const int HotkeyIdBleLock  = 0x5350;
+        public const int HotkeyIdBleShot  = 0x5351;
         private readonly Action onHotkey;
         private bool registered = false;
         private bool regWinAltC = false;
         private bool regWinAltR = false;
         private bool regWinAltB = false;
+        private bool regBleVoice = false;
+        private bool regBleLock  = false;
+        private bool regBleShot  = false;
 
         public bool Registered { get { return registered; } }
         public bool WinAltRegistered { get { return regWinAltC && regWinAltR && regWinAltB; } }
+        public bool BleHotkeysRegistered { get { return regBleVoice && regBleLock; } }
         public Action OnToggleAutoRotate;
         public Action OnToggleBatteryBypass;
+        public Action OnBleVoiceKey;
+        public Action OnBleScreenshotKey;
+        public Action OnBleLockKey;
 
         public ArmouryHotkeyWindow(Action callback)
         {
@@ -1619,6 +1629,35 @@ namespace CaihongControlCenter
             }
         }
 
+        // OnePlus Pad Pro BLE keyboard special top-row keys:
+        //   F13 (0x7C) -> Voice Typing (Win+H)
+        //   F24 (0x87) -> Lock Screen (LockWorkStation)
+        //   PrintScreen (0x2C) -> Snipping Tool fallback if Explorer has not claimed it yet
+        // In wired Pogo mode CaihongPogo.sys translates these at kernel HID level, so no double fire.
+        public bool RegisterBleKeyboardHotkeys()
+        {
+            try
+            {
+                if (this.Handle == IntPtr.Zero)
+                {
+                    CreateParams cp = new CreateParams();
+                    cp.Caption = "CaihongArmouryHotkeyWindow";
+                    cp.Parent = new IntPtr(-3);
+                    CreateHandle(cp);
+                }
+                if (!regBleVoice) regBleVoice = Native.RegisterHotKey(this.Handle, HotkeyIdBleVoice, Native.MOD_NOREPEAT, Native.VK_F13);
+                if (!regBleLock)  regBleLock  = Native.RegisterHotKey(this.Handle, HotkeyIdBleLock,  Native.MOD_NOREPEAT, Native.VK_F24);
+                if (!regBleShot)  regBleShot  = Native.RegisterHotKey(this.Handle, HotkeyIdBleShot,  Native.MOD_NOREPEAT, Native.VK_SNAPSHOT);
+                AppLog.Write("BLE keyboard hotkeys registered: Voice(F13)=" + regBleVoice + " Lock(F24)=" + regBleLock + " ShotFallback(PrtScr)=" + regBleShot);
+                return regBleVoice && regBleLock;
+            }
+            catch (Exception ex)
+            {
+                AppLog.Write("BLE RegisterHotKey error: " + ex.Message);
+                return false;
+            }
+        }
+
         public void UnregisterHotkey()
         {
             try
@@ -1629,6 +1668,9 @@ namespace CaihongControlCenter
                     if (regWinAltC) Native.UnregisterHotKey(this.Handle, HotkeyIdWinAltC);
                     if (regWinAltR) Native.UnregisterHotKey(this.Handle, HotkeyIdWinAltR);
                     if (regWinAltB) Native.UnregisterHotKey(this.Handle, HotkeyIdWinAltB);
+                    if (regBleVoice) Native.UnregisterHotKey(this.Handle, HotkeyIdBleVoice);
+                    if (regBleLock)  Native.UnregisterHotKey(this.Handle, HotkeyIdBleLock);
+                    if (regBleShot)  Native.UnregisterHotKey(this.Handle, HotkeyIdBleShot);
                 }
             }
             catch { }
@@ -1636,6 +1678,9 @@ namespace CaihongControlCenter
             regWinAltC = false;
             regWinAltR = false;
             regWinAltB = false;
+            regBleVoice = false;
+            regBleLock = false;
+            regBleShot = false;
             try { DestroyHandle(); } catch { }
         }
 
@@ -1657,6 +1702,18 @@ namespace CaihongControlCenter
                     else if (id == HotkeyIdWinAltB)
                     {
                         if (OnToggleBatteryBypass != null) OnToggleBatteryBypass();
+                    }
+                    else if (id == HotkeyIdBleVoice)
+                    {
+                        if (OnBleVoiceKey != null) OnBleVoiceKey();
+                    }
+                    else if (id == HotkeyIdBleShot)
+                    {
+                        if (OnBleScreenshotKey != null) OnBleScreenshotKey();
+                    }
+                    else if (id == HotkeyIdBleLock)
+                    {
+                        if (OnBleLockKey != null) OnBleLockKey();
                     }
                 }
                 catch { }

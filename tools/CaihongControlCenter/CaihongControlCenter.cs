@@ -556,12 +556,21 @@ namespace CaihongControlCenter
         public const uint MOD_CONTROL = 0x0002u;
         public const uint MOD_NOREPEAT = 0x4000u;
         public const uint VK_SPACE = 0x20u;
+        public const uint VK_SNAPSHOT = 0x2Cu;
         public const uint VK_B = 0x42u;
         public const uint VK_C = 0x43u;
+        public const uint VK_H = 0x48u;
+        public const uint VK_L = 0x4Cu;
         public const uint VK_R = 0x52u;
+        public const uint VK_S = 0x53u;
+        public const uint VK_F13 = 0x7Cu;
+        public const uint VK_F24 = 0x87u;
+        public const byte VK_LWIN = 0x5B;
+        public const byte VK_LSHIFT = 0xA0;
         public const byte VK_VOLUME_MUTE = 0xAD;
         public const byte VK_VOLUME_DOWN = 0xAE;
         public const byte VK_VOLUME_UP = 0xAF;
+        public const uint KEYEVENTF_EXTENDEDKEY = 0x0001u;
         public const uint KEYEVENTF_KEYUP = 0x0002u;
 
         [DllImport("user32.dll", EntryPoint = "EnumDisplaySettingsW", CharSet = CharSet.Unicode, SetLastError = true)]
@@ -6881,8 +6890,13 @@ exit 0
                 });
                 armouryHotkey.OnToggleAutoRotate = delegate { PostUi(new Action(ToggleAutoRotate)); };
                 armouryHotkey.OnToggleBatteryBypass = delegate { PostUi(new Action(ToggleChargeLimitEnabled)); };
+                armouryHotkey.OnBleVoiceKey = delegate { TriggerBleVoiceTyping(); };
+                armouryHotkey.OnBleScreenshotKey = delegate { TriggerBleScreenshot(); };
+                armouryHotkey.OnBleLockKey = delegate { PostUi(new Action(LockScreen)); };
                 armouryHotkey.RegisterCtrlAltSpace();
                 armouryHotkey.SetWinAltHotkeys(hotkeysEnabled);
+                EnsurePrintScreenSnippingEnabled();
+                armouryHotkey.RegisterBleKeyboardHotkeys();
             }
             catch (Exception ex) { AppLog.Write("Armoury hotkey init error: " + ex.Message); }
 
@@ -9820,6 +9834,65 @@ exit 0
                 Native.LockWorkStation();
             }
             catch (Exception ex) { AppLog.Write("LockWorkStation error: " + ex.Message); }
+        }
+
+        private static void EnsurePrintScreenSnippingEnabled()
+        {
+            try
+            {
+                using (RegistryKey k = Registry.CurrentUser.CreateSubKey(@"Control Panel\Keyboard"))
+                {
+                    if (k != null)
+                    {
+                        object cur = k.GetValue("PrintScreenKeyForSnippingEnabled");
+                        if (cur == null || Convert.ToInt32(cur) != 1)
+                        {
+                            k.SetValue("PrintScreenKeyForSnippingEnabled", 1, RegistryValueKind.DWord);
+                            AppLog.Write("Enabled PrintScreenKeyForSnippingEnabled=1 for BLE keyboard Screenshot key");
+                        }
+                    }
+                }
+            }
+            catch (Exception ex) { AppLog.Write("EnsurePrintScreenSnippingEnabled error: " + ex.Message); }
+        }
+
+        private static void SendWinChordAsync(bool withShift, byte keyVk, string tag)
+        {
+            ThreadPool.QueueUserWorkItem(delegate
+            {
+                try
+                {
+                    Native.keybd_event(Native.VK_LWIN, 0x5B, Native.KEYEVENTF_EXTENDEDKEY, UIntPtr.Zero);
+                    if (withShift) Native.keybd_event(Native.VK_LSHIFT, 0x2A, 0u, UIntPtr.Zero);
+                    Thread.Sleep(10);
+                    Native.keybd_event(keyVk, 0, 0u, UIntPtr.Zero);
+                    Thread.Sleep(15);
+                    Native.keybd_event(keyVk, 0, Native.KEYEVENTF_KEYUP, UIntPtr.Zero);
+                    Thread.Sleep(10);
+                    if (withShift) Native.keybd_event(Native.VK_LSHIFT, 0x2A, Native.KEYEVENTF_KEYUP, UIntPtr.Zero);
+                    Native.keybd_event(Native.VK_LWIN, 0x5B, Native.KEYEVENTF_EXTENDEDKEY | Native.KEYEVENTF_KEYUP, UIntPtr.Zero);
+                }
+                catch (Exception ex) { AppLog.Write("BLE hotkey " + tag + " error: " + ex.Message); }
+            });
+        }
+
+        public void TriggerBleVoiceTyping()
+        {
+            SendWinChordAsync(false, (byte)Native.VK_H, "Voice(Win+H)");
+        }
+
+        public void TriggerBleScreenshot()
+        {
+            try
+            {
+                System.Diagnostics.ProcessStartInfo psi = new System.Diagnostics.ProcessStartInfo("ms-screenclip:");
+                psi.UseShellExecute = true;
+                System.Diagnostics.Process.Start(psi);
+            }
+            catch
+            {
+                SendWinChordAsync(true, (byte)Native.VK_S, "Screenshot(Win+Shift+S)");
+            }
         }
 
         public void MonitorOff()

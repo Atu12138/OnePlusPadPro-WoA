@@ -41,7 +41,7 @@
 
 ### 4. 外设、声学与连接
 - **触控与手写笔（`NovatekTouch v2.8.6.0`）**：适配 NT36532 SPI，支持 10 指触控、16384 级压感笔及霍尔合盖防误触。
-- **官方磁吸键盘（`CaihongPogo v1.2.6.0`）**：独立适配 OPD2404 Tinno 单线 UART 协议，支持键盘、Windows 精密触控板（PTP）、霍尔合盖唤醒与标准 HID 亮度 OSD；键盘拔下切蓝牙后可通过配套桥接维持精密触控板手势。
+- **官方磁吸键盘（`CaihongPogo v1.2.7.0`）**：独立适配 OPD2404 Tinno 单线 UART 协议，支持键盘、Windows 精密触控板（PTP）、霍尔合盖唤醒、标准 HID 亮度 OSD 以及顶排语音/截图/锁屏快捷键；键盘拔下切蓝牙后可通过配套桥接维持精密触控板手势。
 - **音频（`CaihongAudio v1.2.9.0`）**：基于 ADSP AudioReach 驱动 6 颗 AW88261 扬声器与双麦，支持横竖屏声道跟随。
 - **USB-C（`QcomUsb v2.6.5.0`）**：支持 USB 3.2 Host / 正反插 / 闲置 PHY LPM；针对拓展坞下的低速/全速 HID 及网银 U 盾做了 TT Split 与 USB2 LPM 防休眠保护，并修复了空载开机 `USB\ROOT_HUB30` Code 43 问题。
 - **无线、传感器与相机**：WCN7850 Wi-Fi 7（预编译外部包）+ Bluetooth 5.3（`QcomBt7850 v2.2.5.1`，支持 A2DP/HFP）、ADSP 传感器中枢（ALS/加速度计/陀螺仪，`QcomSensors v3.0.10.0`）、前后双摄（`QcomCamera v5.1.0.0`，基础出图可用）。
@@ -73,7 +73,7 @@
 | 3 | `SM8550Perf` | `2.5.1.0` | [SharkyWoA/SM8550Perf](https://github.com/SharkyWoA/SM8550Perf) | SM8650 4 域 EPSS CPU DVFS 与 15 路 TSENS 温控 |
 | 4 | `QcomPower` | `2.6.5.0` | [SharkyWoA/QcomPower](https://github.com/SharkyWoA/QcomPower) + [UniXNU-caihong](https://github.com/breezeczz/UniXNU-caihong) | ADSP PMIC GLINK 电量/功耗、SC8547A 旁路充电、双 KTZ8866 背光、SDAM2 切换邮箱 |
 | 5 | `NovatekTouch` | `2.8.6.0` | [SharkyWoA/NovatekTouch](https://github.com/SharkyWoA/NovatekTouch) | NT36532 10 指触控、16384 级压感笔、防误触与息屏 0 Hz |
-| 6 | `CaihongPogo` | `1.2.6.0` | 协议参考 [UniXNU-caihong](https://github.com/breezeczz/UniXNU-caihong) | 官方 Tinno 磁吸键盘、PTP 触控板、蓝牙触控板桥接、霍尔唤醒与原生亮度 OSD |
+| 6 | `CaihongPogo` | `1.2.7.0` | 协议参考 [UniXNU-caihong](https://github.com/breezeczz/UniXNU-caihong) | 官方 Tinno 磁吸键盘、PTP 触控板、蓝牙触控板桥接、霍尔唤醒、原生亮度 OSD 与语音/截图/锁屏键 |
 | 7 | `CaihongAudio` | `1.2.9.0` | [SharkyWoA/QcomAudio](https://github.com/SharkyWoA/QcomAudio) + [UniXNU-caihong](https://github.com/breezeczz/UniXNU-caihong) | ADSP AudioReach 6 扬声器（6× AW88261）与双麦采集 |
 | 8 | `QcomUsb` | `2.6.5.0` | [SharkyWoA/QcomUsb](https://github.com/SharkyWoA/QcomUsb) | SM8650 DWC31/eUSB2/QMP/WCD9395、闲置 LPM、拓展坞/U 盾防断连、Root Hub 启动保护 |
 | 9 | `QcomBt7850` | `2.2.5.1` | [SharkyWoA/QcomWcn7850](https://github.com/SharkyWoA/QcomWcn7850) | WCN7850 Bluetooth 5.3 BTHX 传输驱动（A2DP / HFP） |

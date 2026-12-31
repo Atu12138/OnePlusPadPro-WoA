@@ -1986,6 +1986,8 @@ static void test_keyboard_merge_and_queue(void) {
 
     /* Consumer usage mapping */
     CHECK(pogo_map_consumer(0x0224U) == 0U);   /* AC Back -> Esc via keyboard */
+    CHECK(pogo_map_consumer(POGO_CON_AI_VOICE) == 0U);
+    CHECK(pogo_map_consumer(POGO_CON_LOCKSCREEN) == 0U);
     CHECK(pogo_map_consumer(0x0000U) == 0U);
     CHECK(pogo_map_consumer(0x03FFU) == 0x03FFU);
     CHECK(pogo_map_consumer(0x0400U) == 0U);
@@ -2507,6 +2509,82 @@ static void test_hall_debounce_and_lift_all(void) {
 }
 
 /* ------------------------------------------------------------------------- */
+/* 15. OPD2404 Voice (F13), Screenshot (PrtScr), Lock Screen (F24) hotkeys   */
+/* ------------------------------------------------------------------------- */
+static void test_opd2404_special_hotkeys(void) {
+    uint8_t mods = 0U, key = 0U;
+
+    /* Pure chord classifier */
+    uint8_t p_voice[8] = { 0U, 0U, POGO_HID_KEY_F13, 0U, 0U, 0U, 0U, 0U };
+    uint8_t p_shot[8]  = { 0U, 0U, POGO_HID_KEY_PRTSCR, 0U, 0U, 0U, 0U, 0U };
+    uint8_t p_lock[8]  = { 0U, 0U, POGO_HID_KEY_F24, 0U, 0U, 0U, 0U, 0U };
+    uint8_t p_alt_shot[8] = { 0x04U, 0U, POGO_HID_KEY_PRTSCR, 0U, 0U, 0U, 0U, 0U };
+    uint8_t p_multi[8] = { 0U, 0U, POGO_HID_KEY_F13, 0x04U, 0U, 0U, 0U, 0U };
+    uint8_t p_zero[8]  = { 0U, 0U, 0U, 0U, 0U, 0U, 0U, 0U };
+
+    CHECK(pogo_kbd_hotkey_chord(p_voice, &mods, &key) == POGO_HID_KEY_F13);
+    CHECK(mods == POGO_MOD_LGUI && key == POGO_HID_KEY_H);
+
+    CHECK(pogo_kbd_hotkey_chord(p_shot, &mods, &key) == POGO_HID_KEY_PRTSCR);
+    CHECK(mods == (POGO_MOD_LGUI | POGO_MOD_LSHIFT) && key == POGO_HID_KEY_S);
+
+    CHECK(pogo_kbd_hotkey_chord(p_lock, &mods, &key) == POGO_HID_KEY_F24);
+    CHECK(mods == POGO_MOD_LGUI && key == POGO_HID_KEY_L);
+
+    CHECK(pogo_kbd_hotkey_chord(p_alt_shot, &mods, &key) == 0U);
+    CHECK(pogo_kbd_hotkey_chord(p_multi, &mods, &key) == 0U);
+    CHECK(pogo_kbd_hotkey_chord(p_zero, &mods, &key) == 0U);
+
+    CHECK(pogo_consumer_hotkey_chord(POGO_CON_AI_VOICE, &mods, &key) == POGO_CON_AI_VOICE);
+    CHECK(mods == POGO_MOD_LGUI && key == POGO_HID_KEY_H);
+    CHECK(pogo_consumer_hotkey_chord(POGO_CON_LOCKSCREEN, &mods, &key) == POGO_CON_LOCKSCREEN);
+    CHECK(mods == POGO_MOD_LGUI && key == POGO_HID_KEY_L);
+    CHECK(pogo_consumer_hotkey_chord(0x00E9U, &mods, &key) == 0U);
+
+    /* End-to-end 4-phase chord emission + hold anti-repeat + release latch clear */
+    host_ext_init(&g_ext, PTP_MODE_PTP);
+    pogo_handle_kbd_report(&g_ext, p_lock, 1000ULL);
+    CHECK(g_ext.active_hotkey == POGO_HID_KEY_F24);
+    CHECK(host_qcount(&g_ext) == 4U);
+    uint8_t buf[64];
+    uint8_t len = 0U;
+    /* 1: LWin DOWN */
+    CHECK(host_pop(&g_ext, buf, &len) && len == 9U && buf[0] == RID_KBD && buf[1] == POGO_MOD_LGUI && buf[3] == 0U);
+    /* 2: LWin + L DOWN */
+    CHECK(host_pop(&g_ext, buf, &len) && len == 9U && buf[0] == RID_KBD && buf[1] == POGO_MOD_LGUI && buf[3] == POGO_HID_KEY_L);
+    /* 3: L UP (LWin still held) */
+    CHECK(host_pop(&g_ext, buf, &len) && len == 9U && buf[0] == RID_KBD && buf[1] == POGO_MOD_LGUI && buf[3] == 0U);
+    /* 4: all UP */
+    CHECK(host_pop(&g_ext, buf, &len) && len == 9U && buf[0] == RID_KBD && buf[1] == 0U && buf[3] == 0U);
+    CHECK(host_qcount(&g_ext) == 0U);
+
+    /* Holding the key (repeated frame) must NOT re-fire */
+    pogo_handle_kbd_report(&g_ext, p_lock, 1050ULL);
+    CHECK(host_qcount(&g_ext) == 0U);
+
+    /* Releasing clears latch cleanly without redundant zero frame */
+    pogo_handle_kbd_report(&g_ext, p_zero, 1100ULL);
+    CHECK(g_ext.active_hotkey == 0U);
+    CHECK(host_qcount(&g_ext) == 0U);
+
+    /* Next press (Screenshot -> Win+Shift+S) fires cleanly */
+    pogo_handle_kbd_report(&g_ext, p_shot, 1200ULL);
+    CHECK(g_ext.active_hotkey == POGO_HID_KEY_PRTSCR);
+    CHECK(host_qcount(&g_ext) == 4U);
+    CHECK(host_pop(&g_ext, buf, &len) && buf[1] == (POGO_MOD_LGUI | POGO_MOD_LSHIFT) && buf[3] == 0U);
+    CHECK(host_pop(&g_ext, buf, &len) && buf[1] == (POGO_MOD_LGUI | POGO_MOD_LSHIFT) && buf[3] == POGO_HID_KEY_S);
+    CHECK(host_pop(&g_ext, buf, &len) && buf[1] == (POGO_MOD_LGUI | POGO_MOD_LSHIFT) && buf[3] == 0U);
+    CHECK(host_pop(&g_ext, buf, &len) && buf[1] == 0U && buf[3] == 0U);
+
+    /* Alt+PrintScreen passes through unmodified */
+    pogo_handle_kbd_report(&g_ext, p_zero, 1250ULL);
+    pogo_handle_kbd_report(&g_ext, p_alt_shot, 1300ULL);
+    CHECK(g_ext.active_hotkey == 0U);
+    CHECK(host_qcount(&g_ext) == 1U);
+    CHECK(host_pop(&g_ext, buf, &len) && buf[1] == 0x04U && buf[3] == POGO_HID_KEY_PRTSCR);
+}
+
+/* ------------------------------------------------------------------------- */
 /* main                                                                       */
 /* ------------------------------------------------------------------------- */
 int main(void) {
@@ -2528,6 +2606,7 @@ int main(void) {
     TEST_GROUP(test_keyboard_merge_and_queue);
     TEST_GROUP(test_typing_palm_rejection);
     TEST_GROUP(test_hall_debounce_and_lift_all);
+    TEST_GROUP(test_opd2404_special_hotkeys);
 
     printf("\nTotal: %d checks in %d groups, %d failure(s)\n",
            g_checks, g_groups, g_fails);

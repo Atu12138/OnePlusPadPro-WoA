@@ -156,6 +156,20 @@ __declspec(dllimport) NTSTATUS NTAPI ZwSetValueKey(
 /* Standard Consumer Page usages supported by Report ID 2 (0..0x3FF array) */
 #define POGO_CONSUMER_USAGE_MAX 0x03FFU
 
+/* OnePlus Pad Pro (OPD2404) special top-row keyboard usages (HID Page 0x07) */
+#define POGO_HID_KEY_PRTSCR     0x46U /* Screenshot key -> Win+Shift+S */
+#define POGO_HID_KEY_F13        0x68U /* Voice key      -> Win+H       */
+#define POGO_HID_KEY_F24        0x73U /* Lock Screen    -> Win+L       */
+/* Oplus Tinno alternate Consumer Page special keys (fallback) */
+#define POGO_CON_AI_VOICE       0x02FAU /* KEY_AI         -> Win+H */
+#define POGO_CON_LOCKSCREEN     0x038EU /* KEY_LOCKSCREEN -> Win+L */
+/* Windows 11 target chord modifiers & usages (HID Page 0x07) */
+#define POGO_MOD_LSHIFT         0x02U
+#define POGO_MOD_LGUI           0x08U
+#define POGO_HID_KEY_H          0x0BU
+#define POGO_HID_KEY_L          0x0FU
+#define POGO_HID_KEY_S          0x16U
+
 /* GENI SE7 RX interrupt bits (S sequencer; RX watermark + cmd/RX errors) */
 #define POGO_SE_S_IRQ_MASK      0x0F00003FU
 #define POGO_SE_IRQ_EN_S        (1U << 3)
@@ -500,6 +514,7 @@ typedef struct _POGO_EXT {
     uint64_t       last_input_ms;
     uint8_t        last_keys[8];
     uint16_t       active_consumer;
+    uint16_t       active_hotkey;  /* latched OPD2404 Voice/Screenshot/Lock hotkey */
     uint64_t       last_kbd_ms;
     uint16_t       pad_suppressed; /* Contact IDs rejected until lifted. */
 
@@ -960,11 +975,118 @@ static void pogo_submit_merged_keys(POGO_EXT *ext) {
 static uint16_t pogo_map_consumer(uint16_t raw) {
     /* Top-left AC Back is merged into the keyboard report as HID Escape. */
     if (raw == 0x0224U) return 0;
+    /* Oplus vendor AI/Voice & LockScreen codes are translated into Win+H / Win+L. */
+    if (raw == POGO_CON_AI_VOICE || raw == POGO_CON_LOCKSCREEN) return 0;
     /* Pass through every standard Consumer Page usage (brightness 0x6F/0x70,
-     * media 0xB5/0xB6/0xB7/0xCD, mute 0xE2, volume 0xE9/0xEA, lock/screenshot
-     * and other Fn utility usages) instead of an incomplete fixed whitelist. */
+     * media 0xB5/0xB6/0xB7/0xCD, mute 0xE2, volume 0xE9/0xEA, and other Fn
+     * utility usages) instead of an incomplete fixed whitelist. */
     if (raw == 0U || raw > POGO_CONSUMER_USAGE_MAX) return 0;
     return raw;
+}
+
+/* Map unmodified single-key OnePlus Pad Pro top-row special keys (Voice F13,
+ * Screenshot PrintScreen, Lock Screen F24) to native Windows 11 chords.
+ * Any physical modifier held (e.g. Alt+PrintScreen) bypasses translation. */
+static uint16_t pogo_kbd_hotkey_chord(const uint8_t pay[8], uint8_t *out_mods, uint8_t *out_key) {
+    if (!pay || !out_mods || !out_key) return 0U;
+    if (pay[0] != 0U) return 0U;
+    uint8_t only_key = 0U;
+    for (unsigned i = 2U; i < 8U; i++) {
+        uint8_t k = pay[i];
+        if (k == 0U) continue;
+        if (only_key != 0U) return 0U;
+        only_key = k;
+    }
+    if (only_key == POGO_HID_KEY_F13) {
+        *out_mods = POGO_MOD_LGUI;
+        *out_key  = POGO_HID_KEY_H;
+        return only_key;
+    }
+    if (only_key == POGO_HID_KEY_PRTSCR) {
+        *out_mods = (uint8_t)(POGO_MOD_LGUI | POGO_MOD_LSHIFT);
+        *out_key  = POGO_HID_KEY_S;
+        return only_key;
+    }
+    if (only_key == POGO_HID_KEY_F24) {
+        *out_mods = POGO_MOD_LGUI;
+        *out_key  = POGO_HID_KEY_L;
+        return only_key;
+    }
+    return 0U;
+}
+
+static uint16_t pogo_consumer_hotkey_chord(uint16_t raw, uint8_t *out_mods, uint8_t *out_key) {
+    if (!out_mods || !out_key) return 0U;
+    if (raw == POGO_CON_AI_VOICE) {
+        *out_mods = POGO_MOD_LGUI;
+        *out_key  = POGO_HID_KEY_H;
+        return raw;
+    }
+    if (raw == POGO_CON_LOCKSCREEN) {
+        *out_mods = POGO_MOD_LGUI;
+        *out_key  = POGO_HID_KEY_L;
+        return raw;
+    }
+    return 0U;
+}
+
+/* Emit a deterministic 4-phase chord tap (mods DOWN -> mods+key DOWN ->
+ * key UP while mods held -> all UP) so Windows never opens lone Start Menu,
+ * never auto-repeats toggles while held, and never leaves Win stuck across
+ * a Win+L Secure Desktop lock transition. */
+static void pogo_emit_hotkey_chord(POGO_EXT *ext, uint8_t mods, uint8_t key) {
+    if (!ext || key == 0U) return;
+    POGO_KBD_REPORT rep;
+    for (size_t i = 0; i < sizeof(rep); i++) ((uint8_t *)&rep)[i] = 0;
+    rep.report_id = RID_KBD;
+    if (mods != 0U) {
+        rep.mods = mods;
+        ext->kbd_reports++;
+        pogo_emit_report(ext, &rep, (uint8_t)sizeof(rep));
+        ws_sleep_ms(8);
+    }
+    rep.mods = mods;
+    rep.keys[0] = key;
+    ext->kbd_reports++;
+    pogo_emit_report(ext, &rep, (uint8_t)sizeof(rep));
+    ws_sleep_ms(12);
+    rep.keys[0] = 0U;
+    if (mods != 0U) {
+        ext->kbd_reports++;
+        pogo_emit_report(ext, &rep, (uint8_t)sizeof(rep));
+        ws_sleep_ms(8);
+        rep.mods = 0U;
+    }
+    ext->kbd_reports++;
+    pogo_emit_report(ext, &rep, (uint8_t)sizeof(rep));
+}
+
+static void pogo_handle_kbd_report(POGO_EXT *ext, const uint8_t pay[8], uint64_t now) {
+    if (!ext || !pay) return;
+    uint8_t hk_mods = 0U, hk_key = 0U;
+    uint16_t hk = pogo_kbd_hotkey_chord(pay, &hk_mods, &hk_key);
+    if (hk != 0U) {
+        if (hk != ext->active_hotkey) {
+            ext->active_hotkey = hk;
+            if (pogo_is_low_power(ext)) pogo_wake_pulse(ext);
+            pogo_emit_hotkey_chord(ext, hk_mods, hk_key);
+        }
+        return;
+    }
+    BOOLEAN had_kbd_hotkey = (ext->active_hotkey != 0U && ext->active_hotkey <= 0xFFU) ? TRUE : FALSE;
+    if (had_kbd_hotkey) ext->active_hotkey = 0U;
+
+    (void)pogo_note_keyboard_report(ext, pay, 8U, now);
+    BOOLEAN any_key = FALSE;
+    BOOLEAN had_prev = ext->back_as_esc;
+    for (unsigned k = 0; k < 8; k++) {
+        if (ext->last_keys[k]) had_prev = TRUE;
+        ext->last_keys[k] = pay[k];
+        if (pay[k]) any_key = TRUE;
+    }
+    if (any_key && pogo_is_low_power(ext)) pogo_wake_pulse(ext);
+    if (had_kbd_hotkey && !any_key && !had_prev) return;
+    pogo_submit_merged_keys(ext);
 }
 
 static void pogo_submit_consumer(POGO_EXT *ext, uint16_t usage) {
@@ -1623,6 +1745,7 @@ static void pogo_release_all(POGO_EXT *ext) {
         ext->last_keys[i] = 0;
     }
     ext->back_as_esc = FALSE;
+    ext->active_hotkey = 0U;
     pogo_typing_guard_reset(ext);
     if (had_keys) pogo_submit_merged_keys(ext);
     if (ext->active_consumer) {
@@ -1845,6 +1968,7 @@ static void pogo_mark_attached(POGO_EXT *ext) {
     ext->attached = TRUE;
     ext->indicator_state = -1;
     ext->touchpad_disabled = 0;
+    ext->active_hotkey = 0U;
     pogo_typing_guard_reset(ext);
     ext->sync2f_raw_logged = FALSE;
     ext->host_mac_valid = FALSE;
@@ -2032,14 +2156,7 @@ static VOID NTAPI PogoWorker(PVOID Ctx) {
                                 log_kv("CaihongPogo: cover ATTACHED (kbd)", cmd, len, ext->syncs, 0);
                             }
                             ext->last_input_ms = now;
-                            (void)pogo_note_keyboard_report(ext, pay, len, now);
-                            BOOLEAN any_key = FALSE;
-                            for (unsigned k = 0; k < 8; k++) {
-                                ext->last_keys[k] = pay[k];
-                                if (pay[k]) any_key = TRUE;
-                            }
-                            if (any_key && pogo_is_low_power(ext)) pogo_wake_pulse(ext);
-                            pogo_submit_merged_keys(ext);
+                            pogo_handle_kbd_report(ext, pay, now);
                         } else if (!ext->hall_closed && cmd == 0x02U && len >= 2U) {
                             if (!ext->attached) {
                                 pogo_mark_attached(ext);
@@ -2053,11 +2170,22 @@ static VOID NTAPI PogoWorker(PVOID Ctx) {
                                 ext->back_as_esc = want_esc;
                                 pogo_submit_merged_keys(ext);
                             }
+                            uint8_t chk_mods = 0U, chk_key = 0U;
+                            uint16_t chk = pogo_consumer_hotkey_chord(raw, &chk_mods, &chk_key);
+                            if (chk != 0U) {
+                                if (chk != ext->active_hotkey) {
+                                    ext->active_hotkey = chk;
+                                    if (pogo_is_low_power(ext)) pogo_wake_pulse(ext);
+                                    pogo_emit_hotkey_chord(ext, chk_mods, chk_key);
+                                }
+                            } else if (ext->active_hotkey > 0xFFU) {
+                                ext->active_hotkey = 0U;
+                            }
                             uint16_t hid_u = pogo_map_consumer(raw);
                             if (hid_u && pogo_is_low_power(ext)) pogo_wake_pulse(ext);
                             if (hid_u != ext->active_consumer) {
                                 ext->active_consumer = hid_u;
-                                /* v1.2.6.0: emit standard HID Consumer 0x006F/0x0070 only so Windows 11
+                                /* v1.2.6.0+: emit standard HID Consumer 0x006F/0x0070 only so Windows 11
                                  * drives the native brightness OSD + Adreno750 CIE L* curve directly
                                  * without QcomPower double-writing a desynced level over WMI. */
                                 pogo_submit_consumer(ext, hid_u);
@@ -2153,7 +2281,7 @@ static VOID NTAPI PogoWorker(PVOID Ctx) {
  * ============================================================================ */
 static NTSTATUS PogoStart(PDEVICE_OBJECT Dev, POGO_EXT *ext) {
     HID_DEVICE_EXTENSION *h = (HID_DEVICE_EXTENSION *)Dev->DeviceExtension;
-    ws_log_write(POGO_LOG_PATH, "CaihongPogo v1.2.6.0 (OPD2404 OnePlus Keyboard + PTP + Native OSD Backlight + Hall Cover + Slate Mode + State Telemetry + UART MAC Sync + BLE PTP Bridge + Attach Lift-All + Typing Palm Guard + Hall Anti-Bounce + D3 Lift-All): Start\r\n");
+    ws_log_write(POGO_LOG_PATH, "CaihongPogo v1.2.7.0 (OPD2404 OnePlus Keyboard + PTP + Native OSD Backlight + Voice/Screenshot/Lock Hotkeys + Hall Cover + Slate Mode + State Telemetry + UART MAC Sync + BLE PTP Bridge + Typing Palm Guard + Hall Anti-Bounce + D3 Lift-All): Start\r\n");
 
     KeInitializeSpinLock(&ext->q_lock);
     KeInitializeSpinLock(&ext->state_lock);
