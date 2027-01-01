@@ -16,7 +16,7 @@
     - Windows 端：`QcomPower v2.6.5.0`（白名单 IOCTL `0x0029A408`）+ `CaihongBootSwitch v2.1.0` + 奥创中心直切按钮；
     - ColorOS 端：`/data/adb/caihong-dualboot/boot-{win11,macos}.sh`（`spmi_sdam7` offset 112）；
     - macOS 端：原生关机/重启直回 ColorOS 或 Sharky Boot Menu。
-- **统一 CIE 1931 `L*` 感知线性背光与键盘快捷键**：`Adreno750 v1.3.5.0`、`QcomPower v2.6.5.0` 共用 [CaihongBacklightCurve.h](drivers/QcomPower/src/CaihongBacklightCurve.h)（2.33 nits @ 0% → 600.22 nits @ 100%，每 1% 约 `+0.965 L*`）；`CaihongPogo v1.2.7.0`（HID Consumer `0x006F`/`0x0070` 原生 OSD + 顶排语音 `Win+H` / 截图 `Win+Shift+S` / 锁屏 `Win+L` 快捷键）与 `CaihongControlCenter v3.7.6.0 SE`（WMI 优先读写）实现三端亮度完全同步。
+- **统一 CIE 1931 `L*` 感知线性背光与键盘快捷键**：`Adreno750 v1.3.5.0`、`QcomPower v2.6.5.0` 共用 [CaihongBacklightCurve.h](drivers/QcomPower/src/CaihongBacklightCurve.h)（2.33 nits @ 0% → 600.22 nits @ 100%，每 1% 约 `+0.965 L*`）；`CaihongPogo v1.2.8.0`（HID Consumer `0x006F`/`0x0070` 原生 OSD + 顶排语音 `Win+H` / 截图 `Win+Shift+S` / 锁屏 `Win+L` 快捷键 + 息屏键盘休眠）与 `CaihongControlCenter v3.7.6.0 SE`（WMI 优先读写 + 悬浮菜单快捷截图 + 蓝牙三键适配）实现全端协同。
 - **一键离线发布包 & 更新工具**：
   - `python3 scripts/pack_release.py` 输出 `dist/OnePlusPadPro-WoA-DriverPack-latest.zip`（含 13 驱动、17 个日常工具、单槽位三合一打包工具、`install_all.ps1`、`Update-OnTablet.bat`、`MANIFEST.json`、`SHA256SUMS.txt`）。
   - `install_all.ps1` 默认对 `Adreno750` 仅预装（避免热插拔黑屏），并在末尾执行 `Write-VolumeCache -DriveLetter C` 强制刷盘。
@@ -31,7 +31,7 @@
 | 1 | **SM8550Perf** | **2.5.1.0** | 12/31/2026 | `ACPI\CAIH0001` | `build_drivers.py` | SM8650 4 域 EPSS DVFS + 15 路 TSENS 热控 + 省电/均衡/性能三档功耗限频（联动 GPU OPP 上限） |
 | 2 | **ShengKeys** | **2.3.2.0** | 12/29/2026 | `ACPI\CAIH0002` | `build_drivers.py` | SPMI PDC 物理电源/音量键 HID，实机稳定 |
 | 3 | **QcomPower** | **2.6.5.0** | 12/31/2026 | `ACPI\CAIH0003` | `build_drivers.py` | ADSP PMIC GLINK 9510mAh 电池/功耗遥测 + SC8547A 旁路直供电（`IOCTL_SHENG_CHARGE_MODE`）+ 零 GPT SDAM2 三系统邮箱 + CIE `L*` 双 KTZ8866 背光 |
-| 4 | **CaihongPogo** | **1.2.7.0** | 01/01/2027 | `ACPI\CAIH0004`, `ROOT\CAIHPOGO` | `build_drivers.py` | 官方磁吸键盘 + 认证 PTP 精密触控板 + 脱机蓝牙 PTP 桥接 + 霍尔合盖防抖 + HID 原生亮度 OSD + 语音/截图/锁屏快捷键 |
+| 4 | **CaihongPogo** | **1.2.8.0** | 01/01/2027 | `ACPI\CAIH0004`, `ROOT\CAIHPOGO` | `build_drivers.py` | 官方磁吸键盘 + 认证 PTP 精密触控板 + 脱机蓝牙 PTP 桥接 + 霍尔合盖防抖 + 息屏键盘休眠 + HID 原生亮度 OSD + 语音/截图/锁屏快捷键 |
 | 5 | **CaihongAudio** | **1.2.9.0** | 12/31/2026 | `ACPI\CAIH0005`, `ROOT\CAIHAUD` | `build_audio.py` | ADSP AudioReach 6× AW88261 扬声器 + 双麦采集 + 横竖屏声道跟随 |
 | 6 | **QcomUsb** | **2.6.5.0** | 12/31/2026 | `ACPI\CAIH0006` | `build_drivers.py` | SM8650 USB-C Host / eUSB2 / QMP / WCD9395 + U 盾/Hub 兼容 + S0ix 0Hz + **Root Hub 启动保护 & 空口禁 WPR**（根治空载 `USB\ROOT_HUB30` Code 43） |
 | 7 | **QcomBt7850** | **2.2.5.1** | 12/30/2026 | `ACPI\CAIH0007`, `ACPI\QCOM85B0`, `ROOT\CAIHBT` | `build_drivers.py` | WCN7850 Bluetooth 5.3 BTHX 传输过滤器 + LPE 0Hz 待机 |

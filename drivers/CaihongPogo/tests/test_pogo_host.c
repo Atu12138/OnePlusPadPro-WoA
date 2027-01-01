@@ -2582,6 +2582,14 @@ static void test_opd2404_special_hotkeys(void) {
     CHECK(g_ext.active_hotkey == 0U);
     CHECK(host_qcount(&g_ext) == 1U);
     CHECK(host_pop(&g_ext, buf, &len) && buf[1] == 0x04U && buf[3] == POGO_HID_KEY_PRTSCR);
+
+    /* Cover sleep/wake standby action state machine */
+    CHECK(pogo_cover_sleep_action(FALSE, TRUE, TRUE, FALSE) == 0);
+    CHECK(pogo_cover_sleep_action(TRUE, FALSE, TRUE, FALSE) == 0);
+    CHECK(pogo_cover_sleep_action(TRUE, TRUE, TRUE, FALSE) == 1);  /* enter sleep */
+    CHECK(pogo_cover_sleep_action(TRUE, TRUE, TRUE, TRUE) == 0);   /* already asleep */
+    CHECK(pogo_cover_sleep_action(TRUE, TRUE, FALSE, TRUE) == 2);  /* resume wake */
+    CHECK(pogo_cover_sleep_action(TRUE, TRUE, FALSE, FALSE) == 0); /* already awake */
 }
 
 /* ------------------------------------------------------------------------- */

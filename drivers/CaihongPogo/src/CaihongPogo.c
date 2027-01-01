@@ -484,6 +484,7 @@ typedef struct _POGO_EXT {
     /* Cover & input state */
     BOOLEAN        powered;
     BOOLEAN        attached;
+    BOOLEAN        cover_asleep;
     BOOLEAN        back_as_esc;
     BOOLEAN        hall_closed;
     uint32_t       hall_stable;
@@ -1588,6 +1589,21 @@ static void pogo_wake_cover(POGO_EXT *ext) {
     (void)pogo_tx_frame(ext, cmd, sizeof(cmd));
 }
 
+static void pogo_sleep_cover(POGO_EXT *ext) {
+    static const uint8_t cmd[5] = { 0x3AU, 3U, 2U, 1U, 1U };
+    (void)pogo_tx_frame(ext, cmd, sizeof(cmd));
+}
+
+/* Decide cover MCU sleep/wake transition for Modern Standby / display-off:
+ *   1 = send pogo_sleep_cover, 2 = send pogo_wake_cover, 0 = no action. */
+static int pogo_cover_sleep_action(BOOLEAN attached, BOOLEAN powered,
+                                   BOOLEAN low_power, BOOLEAN cover_asleep) {
+    if (!attached || !powered) return 0;
+    if (low_power && !cover_asleep) return 1;
+    if (!low_power && cover_asleep) return 2;
+    return 0;
+}
+
 static void pogo_hex_bytes(char *out, const uint8_t *data, uint32_t count) {
     static const char kHex[] = "0123456789ABCDEF";
     for (uint32_t i = 0; i < count; i++) {
@@ -1787,6 +1803,7 @@ static void pogo_detach_cleanup(POGO_EXT *ext) {
     pogo_flush_queue(ext);
     pogo_release_all(ext);
     ext->attached = FALSE;
+    ext->cover_asleep = FALSE;
     if (ext->slate_mode) {
         pogo_state_set_attached(ext, FALSE);
     } else {
@@ -1966,6 +1983,7 @@ static BOOLEAN pogo_wait_events(POGO_EXT *ext, PLARGE_INTEGER timeout) {
  * ============================================================================ */
 static void pogo_mark_attached(POGO_EXT *ext) {
     ext->attached = TRUE;
+    ext->cover_asleep = FALSE;
     ext->indicator_state = -1;
     ext->touchpad_disabled = 0;
     ext->active_hotkey = 0U;
@@ -2023,6 +2041,20 @@ static VOID NTAPI PogoWorker(PVOID Ctx) {
             last_stat_ms = now;
             next_hall_ms = now;
             low_cnt = 0;
+        }
+        int cover_act = pogo_cover_sleep_action(ext->attached, ext->powered, low_power, ext->cover_asleep);
+        if (cover_act == 1 && (now - last_tx_ms) >= 25ULL) {
+            pogo_sleep_cover(ext);
+            ext->cover_asleep = TRUE;
+            last_tx_ms = now;
+            ws_log_write(POGO_LOG_PATH, "CaihongPogo: cover SLEEP TX\r\n");
+        } else if (cover_act == 2 && (now - last_tx_ms) >= 25ULL) {
+            pogo_wake_cover(ext);
+            ext->cover_asleep = FALSE;
+            wake_attempts = 0U;
+            last_tx_ms = now;
+            last_frame_ms = now;
+            ws_log_write(POGO_LOG_PATH, "CaihongPogo: cover WAKE TX\r\n");
         }
 
         /* Hall: only sampled while display is ON (single immediate sample on resume);
@@ -2117,7 +2149,7 @@ static VOID NTAPI PogoWorker(PVOID Ctx) {
                             if ((pay[0] == 5U || pay[0] == 1U) && pay[1] == 2U)
                                 ext->pad_suppressed = 0;
 
-                            if (wake_attempts < 3U && (now - last_tx_ms) >= 250ULL) {
+                            if (!low_power && !ext->cover_asleep && wake_attempts < 3U && (now - last_tx_ms) >= 250ULL) {
                                 pogo_wake_cover(ext);
                                 last_tx_ms = now;
                                 wake_attempts++;
@@ -2281,7 +2313,7 @@ static VOID NTAPI PogoWorker(PVOID Ctx) {
  * ============================================================================ */
 static NTSTATUS PogoStart(PDEVICE_OBJECT Dev, POGO_EXT *ext) {
     HID_DEVICE_EXTENSION *h = (HID_DEVICE_EXTENSION *)Dev->DeviceExtension;
-    ws_log_write(POGO_LOG_PATH, "CaihongPogo v1.2.7.0 (OPD2404 OnePlus Keyboard + PTP + Native OSD Backlight + Voice/Screenshot/Lock Hotkeys + Hall Cover + Slate Mode + State Telemetry + UART MAC Sync + BLE PTP Bridge + Typing Palm Guard + Hall Anti-Bounce + D3 Lift-All): Start\r\n");
+    ws_log_write(POGO_LOG_PATH, "CaihongPogo v1.2.8.0 (OPD2404 OnePlus Keyboard + PTP + Native OSD Backlight + Voice/Screenshot/Lock Hotkeys + Cover Sleep/Wake + Hall Cover + Slate Mode + State Telemetry + UART MAC Sync + BLE PTP Bridge + Typing Palm Guard + Hall Anti-Bounce + D3 Lift-All): Start\r\n");
 
     KeInitializeSpinLock(&ext->q_lock);
     KeInitializeSpinLock(&ext->state_lock);
